@@ -1,0 +1,9 @@
+[chat]
+backend = "lmstudio"                  # label only (used for metrics later)
+base_url = "http://localhost:1235/v1" # Bionic's server
+model = "qwen3.5-9b-mlx"              # exact id from `lms ls` / GET /v1/models
+temperature = 0.2
+max_tokens = 800
+timeout_s = 120
+skip_thinking = true                  # pre-fill an empty <think></think> so Qwen answers directly
+strip_thinking = true                 # safety net: remove any <think>…</think> left in the answer
