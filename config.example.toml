@@ -7,3 +7,11 @@ max_tokens = 800
 timeout_s = 120
 skip_thinking = true                  # pre-fill an empty <think></think> so Qwen answers directly
 strip_thinking = true                 # safety net: remove any <think>…</think> left in the answer
+
+[safety]
+allowed_roots = ["~/Documents/GitHub"]
+
+[chunking]
+chunk_chars = 12000
+overlap_chars = 300
+map_workers = 2

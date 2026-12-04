@@ -1,11 +1,13 @@
 from mcp.server.mcpserver import MCPServer
-
 from .config import load_config
 from .llm import LLM
+from .pathguard import PathGuard
 from .tools.summarize import summarize_file as _summarize_file
 
 mcp = MCPServer("context-saver")
-llm = LLM(load_config().chat)
+config = load_config()
+llm = LLM(config.chat)
+guard = PathGuard(config.safety)
 
 
 @mcp.tool()
@@ -28,7 +30,7 @@ def summarize_file(path: str, focus: str | None = None, max_words: int = 200) ->
         focus: Optional topic to concentrate on.
         max_words: Rough length limit for the summary.
     """
-    return _summarize_file(llm, path, focus, max_words)
+    return _summarize_file(llm, guard, config.chunking, path, focus, max_words)
 
 
 def main() -> None:

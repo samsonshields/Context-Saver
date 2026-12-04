@@ -2,42 +2,40 @@
 
 import time
 from pathlib import Path
-
+from ..chunker import map_reduce, split_text
+from ..config import ChunkingConfig
 from ..llm import LLM, LLMError
+from ..pathguard import PathError, PathGuard
 
-PROMPT = (Path(__file__).parent.parent / "prompts" / "summarize.md").read_text()
+PROMPTS = Path(__file__).parent.parent / "prompts"
+SINGLE = (PROMPTS / "summarize.md").read_text()
+CHUNK = (PROMPTS / "summarize_chunk.md").read_text()
+REDUCE = (PROMPTS / "summarize_reduce.md").read_text()
 
-# Until chunking arrives in M3, the whole file must fit in the model's 8192-token window.
-# ~4 characters per token -> 20,000 chars is about 5,000 tokens, leaving room for the prompt and answer.
-MAX_CHARS = 20_000
 
-
-def summarize_file(llm: LLM, path: str, focus: str | None = None, max_words: int = 200) -> str:
+def summarize_file(llm: LLM, guard: PathGuard, chunking: ChunkingConfig,
+                   path: str, focus: str | None = None, max_words: int = 200) -> str:
     start = time.perf_counter()
-
-    file = Path(path).expanduser()
-    if not file.is_file():
-        return f"Error: {file} is not a file."
     try:
-        text = file.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return f"Error: {file} is not a UTF-8 text file."
-    if len(text) > MAX_CHARS:
-        return (f"Error: {file.name} is {len(text):,} characters; summarize_file currently handles "
-                f"up to {MAX_CHARS:,}. Read the parts you need directly instead.")
+        text = guard.read(path)
+    except PathError as e:
+        return f"Error: {e}"
 
-    system = PROMPT.format(max_words=max_words)
-    user = f"File: {file.name}\n"
+    prefix = f"File: {Path(path).name}\n"
     if focus:
-        user += f"Focus topic: {focus}\n"
-    user += f"\n{text}"
+        prefix += f"Focus topic: {focus}\n"
 
+    chunks = split_text(text, chunking.chunk_chars, chunking.overlap_chars)
     try:
-        summary = llm.chat(system, user)
+        if len(chunks) <= 1:
+            summary = llm.chat(SINGLE.format(max_words=max_words), f"{prefix}\n{text}")
+        else:
+            summary = map_reduce(llm, chunks, CHUNK, REDUCE.format(max_words=max_words),
+                                 user_prefix=prefix, workers=chunking.map_workers)
     except LLMError as e:
         return f"Error: {e}"
 
     seconds = time.perf_counter() - start
     return (f"{summary}\n\n"
-            f"[source: {len(text):,} chars → summary: {len(summary):,} chars · "
+            f"[source: {len(text):,} chars in {len(chunks)} chunk(s) → summary: {len(summary):,} chars · "
             f"{seconds:.1f}s · model {llm.cfg.model}]")
