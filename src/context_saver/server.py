@@ -1,7 +1,9 @@
 from mcp.server.mcpserver import MCPServer
+
 from .config import load_config
 from .llm import LLM
 from .pathguard import PathGuard
+from .tools.diff import explain_diff as _explain_diff
 from .tools.logs import digest_logs as _digest_logs
 from .tools.summarize import summarize_file as _summarize_file
 
@@ -48,6 +50,22 @@ def digest_logs(path: str, level: str = "error", since: str | None = None) -> st
         since: Optional timestamp like "2026-12-01 14:00:00"; ignore earlier entries.
     """
     return _digest_logs(llm, guard, path, level, since)
+
+
+@mcp.tool()
+def explain_diff(repo_path: str, ref: str | None = None, staged: bool = True) -> str:
+    """Summarize a git diff file by file, flag risky edits, and suggest a commit message.
+
+    Use before committing or when reviewing changes, instead of reading a long diff yourself.
+    By default it explains the staged changes. Set staged=false for unstaged edits, or pass
+    `ref` (e.g. "HEAD~1", "main", "main..HEAD") to compare against a commit or branch.
+
+    Args:
+        repo_path: Absolute path to the repository folder.
+        ref: Optional commit, branch, tag or range to diff against.
+        staged: Used when no ref is given: true = staged changes, false = unstaged changes.
+    """
+    return _explain_diff(llm, guard, config.chunking, repo_path, ref, staged)
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-"""Decide which files the tools may read. Every file read goes through PathGuard.read()."""
+"""Decide which files and folders the tools may read. Every read goes through PathGuard."""
 
 from fnmatch import fnmatch
 from pathlib import Path
@@ -6,7 +6,7 @@ from .config import SafetyConfig
 
 
 class PathError(Exception):
-    """The file may not be read. The message is written to be shown to the agent."""
+    """The path may not be used. The message is written to be shown to the agent."""
 
 
 class PathGuard:
@@ -15,8 +15,8 @@ class PathGuard:
         # resolve() turns roots into real absolute paths, so the comparison below is like-for-like
         self.roots = [Path(r).expanduser().resolve() for r in cfg.allowed_roots]
 
-    def check(self, path: str) -> Path:
-        """Return the real path of a file that may be read, or raise PathError explaining why not."""
+    def _allowed(self, path: str) -> Path:
+        """Return the real path if it is inside an allowed root and not ignored or denied."""
         p = Path(path).expanduser()
         if not p.is_absolute():
             raise PathError(f"Use an absolute path (got '{path}').")
@@ -33,7 +33,11 @@ class PathGuard:
                 raise PathError(f"{path} is inside an ignored folder ('{part}').")
             if any(fnmatch(part.lower(), pat.lower()) for pat in self.cfg.deny_patterns):
                 raise PathError(f"{path} looks like a secret or credentials file; refusing to read it.")
+        return real
 
+    def check(self, path: str) -> Path:
+        """Return the real path of a file that may be read, or raise PathError explaining why not."""
+        real = self._allowed(path)
         if not real.is_file():
             raise PathError(f"{path} is not a file.")
         size = real.stat().st_size
@@ -42,6 +46,13 @@ class PathGuard:
         with real.open("rb") as f:
             if b"\0" in f.read(8192):
                 raise PathError(f"{path} looks like a binary file.")
+        return real
+
+    def check_dir(self, path: str) -> Path:
+        """Return the real path of a folder that may be used, or raise PathError."""
+        real = self._allowed(path)
+        if not real.is_dir():
+            raise PathError(f"{path} is not a folder.")
         return real
 
     def read(self, path: str) -> str:
