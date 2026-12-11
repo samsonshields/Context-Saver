@@ -1,0 +1,471 @@
+{
+  "repeat": 3,
+  "model": "qwen3.5-9b-mlx",
+  "rows": [
+    {
+      "task": "logs-errors",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 2.5,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 271,
+      "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout (network latency or DB server overload)\n2. Missing customer_id in request payload (invalid client input)\n3. Payment gateway service outage (external dependency failure)\n\nLook first at: Item 1, because it has the highest frequency (466 occurrences) and indicates a critical infrastructure failure affecting database connectivity.\n\n[source: 1,334,106 chars \u2192 digest: 869 chars \u00b7 2.5s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "logs-window",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 3.09,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 416,
+      "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout: Network latency or database server overload causing the connection pool to exceed its wait threshold.\n2. Missing customer_id: The API logic attempted to access a 'customer_id' key that does not exist in the incoming request payload.\n3. Payment gateway failure: The external payment service returned a 502 Bad Gateway error, indicating the gateway is temporarily unavailable or overloaded.\n4. Slow database query: The specific SQL statement exceeded performance thresholds, likely due to a missing index on the 'id' column or high contention.\n\nLook first at: Item 1, because it has the highest frequency (31 occurrences) and represents a critical infrastructure failure that could prevent all database operations during the affected window.\n\n[source: 1,334,106 chars \u2192 digest: 1,441 chars \u00b7 3.1s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "spec-metrics",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 14.69,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 383,
+      "reply": "The SPEC.md file defines success metrics, measurement methods, and benchmarking requirements for evaluating a server implementation.\n\n*   Success metrics are defined in Section 3 and \u00a79, covering token reduction (\u226560%), task quality (\u226590% baseline or scores 0\u20132), latency (p50 <5s, p95 <15s), reliability (0 crashes), tokens/sec, and peak memory.\n*   Measurement methods include comparing input/output tokens, scoring tasks against a rubric or known answers via A/B testing (with optional LLM judging), logging timing per call, and running a test suite.\n*   Baselines require running the same tasks with and without the server to calculate token savings, success rates, context usage reduction (X%), task accuracy retention (Y%), and MLX speed advantage over GGUF (Z%).\n*   Benchmark tasks consist of 10\u201315 realistic items with known correct answers to measure performance and quality.\n*   Data recording involves appending metric lines to `metrics.jsonl` for each tool call, with actual measured numbers preferred over guesses in the README.\n*   Model comparisons benchmark Qwen 3.5-9B across MLX and GGUF formats, different server overheads, and smaller models to justify defaults.\n*   A resume metrics template requires filling in specific numbers for context usage reduction, task accuracy retention, and MLX speed advantage.\n*   The file does not mention specific success metric targets beyond those listed in the first two bullets.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,437 chars \u00b7 14.7s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "spec-absent",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 15.35,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 400,
+      "reply": "This file documents the design, architecture, and implementation milestones for an MCP server that offloads token-heavy reading jobs to a local LLM to provide high-signal summaries for a frontier agent.\n\n*   The system targets a MacBook Pro with Apple M5 Pro and 24 GB unified memory, running Qwen 3.5-9B via MLX in 4-bit quantization through LM Studio as the default model.\n*   It employs a map-reduce chunking strategy where the server splits files, summarizes chunks locally, merges results, and returns metadata to Claude Code.\n*   Available MCP tools include `summarize_file`, `digest_logs`, `explain_diff`, and `search_notes`, all operating under strict read-only safety rules.\n*   The LLM client uses a backend-agnostic wrapper with the `openai` package, configured via `config.toml` to expose `chat()`, `embed()`, and `health()` methods.\n*   Logging is routed to **stderr** or files (not stdout) via Stdio transport to prevent MCP protocol corruption, with metrics saved to `metrics.jsonl`.\n*   The project structure contains a `src/context_saver/` directory for core modules and a `bench/` folder for tasks and comparisons.\n*   Development follows seven phases ranging from initial Hello MCP setup to final delivery, covering local model connection, safety/chunking, full toolset integration, metrics, and benchmarks.\n*   Configuration details in `config.toml` specify chat/embeddings backends, model IDs, allowed roots, deny patterns, and timeouts.\n\nThe file does not mention Kubernetes deployment.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,508 chars \u00b7 15.3s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "numpy-main-class",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 108.81,
+      "input_tokens_est": 73166,
+      "output_tokens_est": 438,
+      "reply": "The file defines the `MaskedArray` class and associated utility functions for handling arrays with missing or invalid values in NumPy.\n\n*   **Core Class**: `MaskedArray` is the primary class, rewritten as an `ndarray` subclass to support structured arrays and store data alongside a boolean mask.\n*   **Initialization**: The `__new__` method processes inputs to handle mask logic, compatibility checks, and internal attributes like `_mask`, `_fill_value`, and `_hardmask`.\n*   **Fill Values**: Functions such as `default_fill_value`, `minimum_fill_value`, and `maximum_fill_value` determine values used to fill masked entries based on data types.\n*   **Mask Management**: Utility functions (`make_mask`, `getmask`) and methods (`harden_mask`, `soften_mask`) manage mask creation, validation, and modification (hard vs. soft masks).\n*   **Operations**: The class implements arithmetic operations, reductions (`sum`, `mean`), and sorting methods that respect masks by ignoring masked entries or propagating them based on fill values.\n*   **Comparison & Logic**: Comparison operators delegate to `_comparison` for masking logic, while functions like `where`, `choose`, and `allclose` handle element selection and equality checks with mask awareness.\n*   **Conversion & Output**: Methods like `filled`, `compressed`, and `tolist` convert masked arrays to standard formats, while `_MaskedPrintOption` controls the string representation of missing data.\n*   **Subclasses & Constants**: The `MaskedConstant` class manages singleton instances to prevent modification, and the module includes helper functions like `_convert2ma` to wrap standard NumPy operations.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 1,654 chars \u00b7 108.8s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "code-grouping",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 6.25,
+      "input_tokens_est": 1376,
+      "output_tokens_est": 335,
+      "reply": "This file defines the `digest_logs` function to process log files by stripping ANSI codes, parsing entries into groups based on signatures, and generating a summary with likely causes.\n\n*   **`parse_entries`**: Converts raw text into `Entry` objects; lines without log levels are appended as `last_detail` to the preceding entry, ensuring multi-line messages stay together.\n*   **`signature`**: Creates a unique key for grouping by removing timestamps and replacing variable data (UUIDs, IPs, hex numbers) with placeholders like `<uuid>` or `<ip>`.\n*   **`group_entries`**: Filters entries by log level and time, then aggregates identical signatures into `Group` objects tracking count and timestamps.\n*   **Sorting**: Groups are sorted by severity (highest rank first) and frequency (most frequent first).\n*   **`MAX_GROUPS = 25`**: Limits the output to the top 25 distinct issues; additional groups are summarized as \"more distinct issues not shown\".\n*   **`render`**: Formats the grouped data into a numbered list showing level, count, time range, and truncated message details.\n*   **LLM Integration**: The `digest_logs` function calls an LLM to suggest likely causes for the grouped issues, falling back to a local error message if unavailable.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 1,249 chars \u00b7 6.2s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "code-overlap",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 5.27,
+      "input_tokens_est": 1001,
+      "output_tokens_est": 311,
+      "reply": "This file implements a text chunking and map-reduce summarization system for large language models, specifically detailing how overlap is used during the splitting process.\n\n*   The `split_text` function orchestrates chunking by first attempting to group natural text blocks (headers, definitions) and only using `_hard_split` if a block exceeds the `max_chars` limit.\n*   The `_hard_split` function is where overlap is applied; it creates fixed-size pieces that start `overlap` characters before the previous piece ended to ensure continuity.\n*   Overlap is explicitly set as a parameter in `split_text` (default 300) and passed to `_hard_split`, which calculates the next start position using `max(end - overlap, start + 1)`.\n*   This mechanism ensures that when chunks are later merged in the `map_reduce` step, context from adjacent sections is preserved to maintain coherence.\n*   The file does not mention any other specific overlap strategies or dynamic adjustment of the overlap value based on content analysis.\n*   The `REDUCE_MAX_CHARS` constant (16,000) defines the maximum token window size for the model's input during the reduction phase.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 1,152 chars \u00b7 5.3s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "diff-auth",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 2.46,
+      "input_tokens_est": 90,
+      "output_tokens_est": 192,
+      "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The change removes the authentication check for admin privileges in the `delete_user` route, allowing any user to delete others.\n\nChanges:\n- app.py: Removed the `current_user` check and 403 abort for non-admin users in the delete route.\n\nRisks:\n- Security vulnerability: Any user can now delete any other user, bypassing the intended admin-only restriction.\n- Data integrity: Unauthorized users could delete critical accounts or themselves, potentially breaking application functionality for others.\n\nSuggested commit message:\nfix(auth): remove unauthorized access bypass in delete_user route\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 649 chars \u00b7 2.5s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "diff-sql",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 5.22,
+      "input_tokens_est": 108,
+      "output_tokens_est": 403,
+      "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The diff introduces a new `search_orders` function and modifies the existing `find_orders` function to use string interpolation instead of parameterized queries, introducing SQL injection vulnerabilities.\n\nChanges:\n- search.py: Added `search_orders` function using string concatenation for SQL query; changed `find_orders` to use f-strings instead of parameterized queries.\n\nRisks:\n- Critical security vulnerability in `find_orders`: Switching from parameterized queries (`?`) to f-strings allows SQL injection attacks where malicious input can alter the query structure or access unauthorized data.\n- Critical security vulnerability in `search_orders`: Using string concatenation with user input (`term`) directly into the SQL query allows SQL injection, potentially exposing all data or executing arbitrary commands.\n- Data integrity risk: The `search_orders` function uses a non-standard SQL pattern (`LIKE '%...%'`) which may not be supported by all database drivers or could behave unexpectedly depending on the underlying DBMS.\n\nSuggested commit message:\nfix(search.py): Revert to parameterized queries and add secure search function\n\nOptional body:\n- Restores SQL injection protection in `find_orders` by reverting to parameterized queries.\n- Adds `search_orders` with proper escaping or uses a safer alternative like raw SQL only if the driver supports safe LIKE handling (currently vulnerable as written).\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 1,493 chars \u00b7 5.2s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "diff-docs",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 1.34,
+      "input_tokens_est": 67,
+      "output_tokens_est": 113,
+      "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: Added a new \"Setup\" section to the README.md with installation and configuration instructions.\n\nChanges:\n- README.md: Added setup instructions for dependencies and environment variables.\n\nRisks:\nNone spotted\n\nSuggested commit message:\ndocs(README): add setup instructions\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 333 chars \u00b7 1.3s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 1
+    },
+    {
+      "task": "notes-database",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.22,
+      "input_tokens_est": 95,
+      "output_tokens_est": 148,
+      "reply": "Top 1 passages for \"which database did we choose and why\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-10-16.md \u2014 Database (score 0.75)\n   ## Database Decision: we will use PostgreSQL, not MongoDB. Orders, customers and payments are relational and we need transactions when an order and its payment are written together. MongoDB was rejected because we would end up re-implementi\u2026\n\n[7 changed file(s) re-indexed \u00b7 0.2s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 1
+    },
+    {
+      "task": "notes-hosting",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 116,
+      "reply": "Top 1 passages for \"where will staging be hosted\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Hosting (score 0.74)\n   ## Hosting Decision: staging goes on Fly.io because deploys take one command and it is cheap. Production may move to AWS later if we need the credits.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 1
+    },
+    {
+      "task": "notes-login",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 106,
+      "reply": "Top 1 passages for \"which login method did we pick for the MVP\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Authentication (score 0.70)\n   ## Authentication Magic-link email login for the MVP. Passwords and OAuth can come later.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 1
+    },
+    {
+      "task": "logs-errors",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 1.6,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 271,
+      "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout (network latency or DB server overload)\n2. Missing customer_id in request payload (invalid client input or upstream data corruption)\n3. Payment gateway unavailability (external service outage)\n\nLook first at: 1 because it has the highest frequency and indicates a critical infrastructure failure affecting database connectivity.\n\n[source: 1,334,106 chars \u2192 digest: 869 chars \u00b7 1.6s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "logs-window",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 3.45,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 427,
+      "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout: Network latency, host unavailability, or misconfigured database credentials causing the pool to exceed its connection timeout threshold.\n2. Missing customer_id key: The application logic attempted to access a 'customer_id' field that was not present in the incoming request payload or database record.\n3. Payment gateway failure: The external payment service returned a 502 Bad Gateway error, indicating the gateway is temporarily unavailable or overloaded.\n4. Slow database query: The SQL execution time (2132ms) exceeded the defined warning threshold, likely due to a missing index on the 'id' column or high load.\n\nLook first at: 1, because it has the highest frequency (31 occurrences) and represents a critical infrastructure failure that could prevent all database operations.\n\n[source: 1,334,106 chars \u2192 digest: 1,484 chars \u00b7 3.5s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "spec-metrics",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 14.13,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 330,
+      "reply": "This file defines success metrics and measurement methods for evaluating a server's performance in reducing token usage while maintaining task quality.\n\n*   **Token Reduction**: Must achieve \u2265 60% reduction, calculated as `1 \u2212 (output_tokens / input_tokens)` averaged over benchmark tasks.\n*   **Task Quality**: Must maintain \u2265 90% of the baseline success rate, scored via hand scoring or an LLM judge on a 0\u20132 scale (wrong, partial, correct).\n*   **Latency**: Targets are p50 < 5 seconds and p95 < 15 seconds per tool call for files up to 200 KB.\n*   **Reliability**: Requires zero crashes during execution.\n*   **Measurement Method**: Involves comparing input/output tokens, running tasks with and without the server using a rubric, logging timing per call, and checking test suite results.\n*   **Model Comparison**: Benchmarks compare quality, latency, tokens/sec, and peak memory across configurations like MLX 4-bit vs. GGUF Q4_K_M.\n*   **Deliverable**: Results are stored in `bench/RESULTS.md` containing a table and 1\u20132 charts, regenerated by running `uv run bench/run_all.py`.\n*   **Target Accuracy**: The resume template specifies a target percentage (Y%) for task accuracy while cutting frontier-model context usage.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,226 chars \u00b7 14.1s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "spec-absent",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 17.82,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 446,
+      "reply": "SPEC.md describes a project for an MCP server that offloads token-heavy reading jobs to local LLMs, enabling frontier agents to receive concise summaries.\n\n*   **Core Functionality**: Implements a \"map-reduce\" flow where the server chunks files, summarizes them locally via a local LLM (e.g., Qwen 3.5-9B), merges results, and returns compact summaries with metadata to the client.\n*   **Available Tools**: Provides `summarize_file` for condensing large files, `digest_logs` to extract distinct issues from logs, `explain_diff` for summarizing git diffs, and `search_notes` for semantic document search.\n*   **Safety Constraints**: Enforces path guards against root escaping, blocks binary files and credentials (`.env`, `*.pem`), limits file size to 2 MB, and operates strictly read-only.\n*   **Success Metrics**: Targets \u226560% token reduction, \u226590% task quality compared to baseline, and latency under 5 seconds (p50) per tool call on files up to 200 KB.\n*   **LLM Client**: Uses a backend-agnostic wrapper via the `openai` package configured for local servers, exposing `chat()`, `embed()`, and `health()` methods through an `LLM` class.\n*   **Logging Requirements**: Stdio transport mandates sending all logs to **stderr** or a file (`metrics.jsonl`) to prevent MCP protocol corruption via stdout.\n*   **Configuration**: Managed by `config.toml`, defining settings for chat/embeddings backends, safety rules (allowed roots, deny patterns), and metrics paths.\n*   **Project Structure**: Organized into `src/context_saver/` (containing server, config, and tools), `tests/`, and `bench/`; setup requires installing LM Studio or MLX server.\n\nThe file does not mention Kubernetes deployment.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,689 chars \u00b7 17.8s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "numpy-main-class",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 121.66,
+      "input_tokens_est": 73166,
+      "output_tokens_est": 326,
+      "reply": "The file `numpy_ma_core.py` defines the core implementation of masked arrays in NumPy, providing classes and utilities to handle missing or invalid data while preserving array operations.\n\n*   **MaskedArray** is the central class, acting as a subclass of `ndarray` to manage missing values via associated masks.\n*   **MaskedConstant** serves as a singleton subclass representing the `np.ma.masked` instance to prevent modifications.\n*   **mvoid** is a subclass of `MaskedArray` designed as a fake 'void' object for structured dtypes.\n*   The module includes utility functions like `masked_where`, `filled`, and `compress` that preserve mask logic during operations.\n*   Error handling is provided through exceptions such as `MAError` and `MaskError` for invalid inputs or unsupported parameters.\n*   Helper function `_convert2ma` wraps standard NumPy functions to return `MaskedArray` objects instead of standard arrays.\n*   Specific wrapper functions include `arange`, `clip`, `empty`, and `ones`, all configured to return `MaskedArray` instances.\n*   The `append` function returns a new `MaskedArray` by concatenating input arrays along an axis, while `fromfile` is explicitly noted as not yet implemented.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 1,208 chars \u00b7 121.7s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "code-grouping",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 6.47,
+      "input_tokens_est": 1376,
+      "output_tokens_est": 339,
+      "reply": "This file defines the `digest_logs` function to process log files by stripping ANSI codes, parsing entries into groups based on severity and frequency, and generating a summary with likely causes.\n\n*   **`parse_entries`**: Converts raw text into `Entry` objects by stripping colors, extracting log levels (e.g., ERROR), and appending subsequent lines without a level as `last_detail` to the previous entry.\n*   **`signature`**: Creates a unique key for grouping by removing timestamps and replacing variable data (UUIDs, IPs, hex numbers) with placeholders like `<uuid>` or `<ip>`.\n*   **`group_entries`**: Filters entries by severity level (e.g., \"error\") and time (`since`), then clusters them by signature. It tracks `count`, `first_seen`, and `last_seen` for each group, sorting by severity rank and frequency.\n*   **`MAX_GROUPS = 25`**: Limits the output to the top 25 distinct issues; additional groups are summarized as \"(+N more distinct issues not shown)\".\n*   **`render`**: Formats the grouped data into a numbered list showing level, count, timestamp range, and truncated example lines.\n*   **LLM Integration**: Calls an external `llm` instance to suggest likely causes based on the rendered table, falling back to a local error message if unavailable.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 1,263 chars \u00b7 6.5s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "code-overlap",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 6.15,
+      "input_tokens_est": 1001,
+      "output_tokens_est": 374,
+      "reply": "This file implements a text chunking and map-reduce summarization system for large language models, specifically handling overlap between chunks during the splitting phase.\n\n*   The `split_text` function orchestrates the process by first attempting to group natural text blocks (via `_blocks`) and only using fixed-size splitting with overlap as a fallback when blocks exceed the character limit.\n*   The `_hard_split` function is the specific logic for creating overlapping chunks; it cuts text into fixed-size pieces and ensures each subsequent piece starts `overlap` characters before the previous one ended to maintain context.\n*   The default overlap is set to 300 characters, calculated based on the model's 8192-token window limit (`REDUCE_MAX_CHARS = 16_000`), ensuring the final merged summary fits within a single request.\n*   Overlap is only applied during the initial chunking of large blocks; if natural boundaries (headers, blank lines) exist within a block's length limit, they are preserved without overlap.\n*   The `map_reduce` function uses a ThreadPoolExecutor to summarize chunks in parallel, then iteratively groups and re-summarizes the notes until they fit within `REDUCE_MAX_CHARS` for the final reduction step.\n*   The file does not mention dynamic adjustment of the overlap value based on content type; it relies solely on the fixed `overlap` parameter passed to `_hard_split`.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 1,403 chars \u00b7 6.2s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "diff-auth",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 2.9,
+      "input_tokens_est": 90,
+      "output_tokens_est": 233,
+      "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The change removes the authentication check for admin access in the `delete_user` endpoint, allowing any user to delete users without verification.\n\nChanges:\n- app.py: Removed admin authorization logic and `current_user` import usage from the delete user route.\n\nRisks:\n- Security vulnerability: Any authenticated user can now delete any other user, bypassing the intended admin-only restriction.\n- Data integrity: Unauthorized users could delete critical accounts or themselves, potentially breaking application functionality for others.\n- Compatibility: Existing logic relying on the removed `current_user` call or admin checks will fail or behave unexpectedly.\n\nSuggested commit message:\nfix(auth): remove unauthorized access bypass in delete_user route\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 813 chars \u00b7 2.9s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "diff-sql",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 2.6,
+      "input_tokens_est": 108,
+      "output_tokens_est": 211,
+      "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The `find_orders` function was changed to use string interpolation instead of parameterized queries, and a new vulnerable `search_orders` function was added that concatenates user input directly into SQL.\n\nChanges:\n- search.py: `find_orders` switched to f-string interpolation; new `search_orders` function added with string concatenation for LIKE clause.\n\nRisks:\n- Critical SQL injection vulnerability in both functions due to unsanitized user input being directly embedded in SQL queries, allowing attackers to execute arbitrary database commands.\n\nSuggested commit message:\nfix(search.py): revert unsafe SQL queries and add parameterized search\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 726 chars \u00b7 2.6s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "diff-docs",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 1.44,
+      "input_tokens_est": 67,
+      "output_tokens_est": 121,
+      "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: Adds a \"Setup\" section to the README with installation and configuration instructions.\n\nChanges:\n- README.md: Added a new \"Setup\" section with dependency installation and environment variable configuration instructions.\n\nRisks:\n- None spotted\n\nSuggested commit message:\ndocs(README): Add setup instructions\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 368 chars \u00b7 1.4s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 2
+    },
+    {
+      "task": "notes-database",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 95,
+      "output_tokens_est": 141,
+      "reply": "Top 1 passages for \"which database did we choose and why\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-10-16.md \u2014 Database (score 0.75)\n   ## Database Decision: we will use PostgreSQL, not MongoDB. Orders, customers and payments are relational and we need transactions when an order and its payment are written together. MongoDB was rejected because we would end up re-implementi\u2026\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 2
+    },
+    {
+      "task": "notes-hosting",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 116,
+      "reply": "Top 1 passages for \"where will staging be hosted\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Hosting (score 0.74)\n   ## Hosting Decision: staging goes on Fly.io because deploys take one command and it is cheap. Production may move to AWS later if we need the credits.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 2
+    },
+    {
+      "task": "notes-login",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 106,
+      "reply": "Top 1 passages for \"which login method did we pick for the MVP\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Authentication (score 0.70)\n   ## Authentication Magic-link email login for the MVP. Passwords and OAuth can come later.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 2
+    },
+    {
+      "task": "logs-errors",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 1.6,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 267,
+      "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout (network latency or DB server overload)\n2. Missing customer_id in request payload (invalid client input)\n3. Payment gateway service unavailability (external dependency failure)\n\nLook first at: 1, because it has the highest frequency and indicates a critical infrastructure failure affecting database connectivity.\n\n[source: 1,334,106 chars \u2192 digest: 854 chars \u00b7 1.6s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "logs-window",
+      "kind": "logs",
+      "tool": "digest_logs",
+      "score": 2,
+      "seconds": 3.27,
+      "input_tokens_est": 333527,
+      "output_tokens_est": 424,
+      "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout: Network latency or database server overload causing the pool to exceed its wait time limit.\n2. Missing customer_id key: The application logic attempted to access a 'customer_id' field that was not present in the incoming request payload or database record.\n3. Payment gateway failure: The external payment service returned a 502 Bad Gateway error, indicating the gateway itself is temporarily unavailable or unresponsive.\n4. Slow database query: The specific SQL statement exceeded the performance threshold, likely due to a missing index on the 'id' column or inefficient query design.\n\nLook first at: Item 1, because it has the highest frequency (31 occurrences) and represents a critical infrastructure failure that could prevent all other services from functioning.\n\n[source: 1,334,106 chars \u2192 digest: 1,471 chars \u00b7 3.3s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "spec-metrics",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 14.93,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 335,
+      "reply": "The SPEC.md file defines success metrics and measurement procedures for evaluating a server's performance against baseline tasks.\n\n*   **Token Reduction**: Target is \u2265 60% reduction, calculated by comparing input characters/tokens against returned summary tokens.\n*   **Task Quality**: Target is \u2265 90% of the baseline success rate, scored on a scale of 0\u20132 via A/B testing against raw files using Claude Code or an automated LLM judge.\n*   **Latency**: Targets are p50 < 5s and p95 < 15s, measured via timing logged per tool call for files up to 200 KB.\n*   **Reliability**: Target is 0 crashes during execution.\n*   **Throughput & Memory**: Metrics include tokens/sec and peak memory usage, though specific targets are not detailed in the notes.\n*   **Benchmark Tasks**: 10\u201315 realistic tasks (e.g., log error analysis, source validation) with known correct answers are used for evaluation.\n*   **Model Comparison**: Evaluations compare Qwen 3.5-9B (MLX vs GGUF), different model sizes, and server overheads to justify defaults.\n*   **Measurement Method**: Involves running tasks with and without the server, logging timing per call, checking test suite results, and generating tables/charts in `bench/RESULTS.md` via `uv run bench/run_all.py`.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,245 chars \u00b7 14.9s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "spec-absent",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 16.42,
+      "input_tokens_est": 5662,
+      "output_tokens_est": 360,
+      "reply": "This file describes the architecture, tools, and configuration for an MCP server designed to offload token-heavy reading jobs to a local LLM so a frontier agent receives concise summaries.\n\n*   The server connects a local LLM (default Qwen 3.5-9B via LM Studio) to Claude Code using OpenAI-compatible HTTP or stdio JSON-RPC.\n*   It provides six read-only tools: `summarize_file`, `digest_logs`, `explain_diff`, `search_notes`, `index_notes`, and `server_status`.\n*   Safety constraints enforce allowed folder roots, file size limits (default 2 MB), binary rejection, and credential denylists while forbidding write or delete operations.\n*   The LLM client is a backend-agnostic wrapper using the `openai` package, offering `chat()`, `embed()`, and `health()` methods.\n*   Logging sends all output to stderr or files, with metrics recorded in `metrics.jsonl` including token counts and latency.\n*   Configuration is managed via `config.toml`, defining chat/embedding backends, model IDs, safety rules, and the metrics path.\n*   The project structure includes `src/context_saver/` for server logic, a `tests/` directory, and a `bench/` folder for task suites and model comparisons.\n*   Benchmarks utilize token estimation logic, quality evaluation via Claude Code, and compare MLX versus GGUF models.\n\nThe file does not mention Kubernetes deployment.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,348 chars \u00b7 16.4s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "numpy-main-class",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 117.58,
+      "input_tokens_est": 73166,
+      "output_tokens_est": 373,
+      "reply": "The file defines the `MaskedArray` class and associated utilities for handling arrays with missing or invalid values in NumPy.\n\n*   `MaskedArray` is the primary class, a subclass of `ndarray`, designed to represent data with masked entries excluded from computations.\n*   Initialization logic includes `__new__` for creation, `__array_finalize__` and `__array_wrap__` for handling views and ufunc results, with heuristics for mask inheritance.\n*   Mask management features methods like `make_mask`, `is_mask`, and modifiers such as `harden_mask` (forces hard mask) and `shrink_mask`.\n*   Fill value handling includes functions like `default_fill_value`, `minimum_fill_value`, and `maximum_fill_value` to determine defaults for various data types.\n*   Arithmetic operations (e.g., `sum`, `mean`) internally fill masked values with type-specific defaults before calculation, while preserving the mask in results.\n*   Reduction methods like `min`, `max`, and `argmax` utilize fill values to handle masked entries, whereas `partition` issues a warning that it ignores the mask.\n*   Utility functions provide shortcuts for masking data based on conditions (e.g., `masked_greater`, `masked_invalid`) and converting standard arrays to masked arrays.\n*   Special subclasses include `MaskedConstant` for singleton instances and `mvoid` for structured dtypes, alongside helper classes for masked operations.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 1,397 chars \u00b7 117.6s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "code-grouping",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 7.07,
+      "input_tokens_est": 1376,
+      "output_tokens_est": 341,
+      "reply": "This file defines the `digest_logs` function, which processes log files to group repeated lines into distinct issues and suggest likely causes.\n\n*   **`parse_entries`**: Converts raw text into `Entry` objects by stripping ANSI colors, extracting log levels via regex (`LEVEL`), and appending continuation lines to the previous entry's `last_detail`.\n*   **`signature`**: Generates a unique key for grouping by removing timestamps via `TIMESTAMP` regex and replacing variable data (UUIDs, IPs, numbers) with placeholders like `<uuid>` or `<ip>`.\n*   **`group_entries`**: Filters entries by log level rank (`RANK`) and time (`since`), then aggregates matching signatures into `Group` objects tracking count, first/last seen times, and an example entry.\n*   **Grouping Logic**: Entries are grouped by their normalized signature; identical messages (ignoring variable parts) share a group, while unique lines remain as individual groups.\n*   **`render`**: Formats the resulting `Group` list into a numbered summary table, truncating lines to 300/200 characters and capping the output at `MAX_GROUPS` (25).\n*   **LLM Integration**: The function calls an LLM with a prompt and the rendered table to generate \"Likely causes,\" handling unavailability by returning an error message.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 1,273 chars \u00b7 7.1s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "code-overlap",
+      "kind": "summarize",
+      "tool": "summarize_file",
+      "score": 2,
+      "seconds": 6.01,
+      "input_tokens_est": 1001,
+      "output_tokens_est": 319,
+      "reply": "This file implements a text chunking and map-reduce summarization pipeline for large language models, specifically handling overlap between chunks during the splitting phase.\n\n*   The `split_text` function orchestrates the process by first using `_blocks` to cut text at natural boundaries (headers, blank lines) and then applying `_hard_split` if a block exceeds the `max_chars` limit.\n*   Overlap is used exclusively within `_hard_split`, which acts as a fallback when no natural boundaries exist; it ensures consecutive chunks share `overlap` characters to preserve context.\n*   The default overlap value is set to 300 characters, calculated relative to a `max_chars` limit of 6000.\n*   The `_hard_split` logic attempts to cut at line ends when possible, but if the text is too long, it forces a split by moving the start of the next chunk back by `overlap` characters.\n*   The subsequent `map_reduce` function summarizes these chunks but does not perform any overlap logic itself; it relies entirely on the pre-split chunks provided by `split_text`.\n*   The file does not mention any overlap mechanism during the reduction (merging) step, only during the initial splitting phase.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 1,183 chars \u00b7 6.0s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "diff-auth",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 2.57,
+      "input_tokens_est": 90,
+      "output_tokens_est": 197,
+      "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The change removes an authentication check for the admin role before deleting a user, allowing any authenticated user to delete others.\n\nChanges:\n- app.py: Removed admin permission validation and `current_user` call from the delete user endpoint.\n\nRisks:\n- Security vulnerability: Any authenticated user can now delete any other user, bypassing the intended admin-only restriction.\n- Data integrity: Users may accidentally or maliciously delete other users' accounts, leading to data loss and broken user relationships.\n\nSuggested commit message:\nfix(auth): restore admin-only permission for delete_user endpoint\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 669 chars \u00b7 2.6s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "diff-sql",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 4.14,
+      "input_tokens_est": 108,
+      "output_tokens_est": 309,
+      "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The `search.py` file was modified to introduce a new `search_orders` function and changed the existing `find_orders` query from parameterized to string-interpolated SQL, introducing a potential SQL injection vulnerability.\n\nChanges:\n- search.py: Added `search_orders` function using string concatenation in SQL; changed `find_orders` to use f-string interpolation instead of parameterized queries.\n\nRisks:\n- High risk of SQL injection in both `find_orders` and the new `search_orders` function because user input (`customer_id`, `term`) is directly interpolated into the SQL query string without sanitization or parameterization, allowing attackers to execute arbitrary database commands.\n\nSuggested commit message:\nfix(search.py): Revert unsafe SQL interpolation in find_orders and add vulnerable search_orders\n\nOptional body:\nReverting f-string usage to parameterized queries in find_orders is critical for security. The new search_orders function also requires immediate attention to prevent injection attacks via string concatenation.\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 1,117 chars \u00b7 4.1s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "diff-docs",
+      "kind": "diff",
+      "tool": "explain_diff",
+      "score": 2,
+      "seconds": 1.38,
+      "input_tokens_est": 67,
+      "output_tokens_est": 113,
+      "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: Added a \"Setup\" section to the README with installation and environment variable instructions.\n\nChanges:\n- README.md: Added setup instructions for dependencies and database configuration.\n\nRisks:\nNone spotted\n\nSuggested commit message:\ndocs(README): add setup instructions\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 334 chars \u00b7 1.4s \u00b7 model qwen3.5-9b-mlx]",
+      "run": 3
+    },
+    {
+      "task": "notes-database",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 95,
+      "output_tokens_est": 141,
+      "reply": "Top 1 passages for \"which database did we choose and why\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-10-16.md \u2014 Database (score 0.75)\n   ## Database Decision: we will use PostgreSQL, not MongoDB. Orders, customers and payments are relational and we need transactions when an order and its payment are written together. MongoDB was rejected because we would end up re-implementi\u2026\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 3
+    },
+    {
+      "task": "notes-hosting",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 116,
+      "reply": "Top 1 passages for \"where will staging be hosted\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Hosting (score 0.74)\n   ## Hosting Decision: staging goes on Fly.io because deploys take one command and it is cheap. Production may move to AWS later if we need the credits.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 3
+    },
+    {
+      "task": "notes-login",
+      "kind": "notes",
+      "tool": "search_notes",
+      "score": 2,
+      "seconds": 0.01,
+      "input_tokens_est": 68,
+      "output_tokens_est": 106,
+      "reply": "Top 1 passages for \"which login method did we pick for the MVP\" in /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes (16 searched):\n\n1. /Users/samsonshields/Documents/GitHub/LocalAgent/samples/bench/notes/meeting-2026-11-06.md \u2014 Authentication (score 0.70)\n   ## Authentication Magic-link email login for the MVP. Passwords and OAuth can come later.\n\n[0.0s \u00b7 model text-embedding-nomic-embed-text-v1.5]",
+      "run": 3
+    }
+  ],
+  "summary": {
+    "calls": 39,
+    "failed": 0,
+    "tokens_in": 2263251,
+    "tokens_out": 10474,
+    "reduction": 0.9953721438762205,
+    "avg_reduction": 0.04827065105787833,
+    "p50_ms": 3092,
+    "p95_ms": 117575,
+    "by_tool": {
+      "digest_logs": {
+        "calls": 6,
+        "failed": 0,
+        "in": 2001162,
+        "out": 2076
+      },
+      "summarize_file": {
+        "calls": 15,
+        "failed": 0,
+        "in": 260601,
+        "out": 5410
+      },
+      "explain_diff": {
+        "calls": 9,
+        "failed": 0,
+        "in": 795,
+        "out": 1892
+      },
+      "search_notes": {
+        "calls": 9,
+        "failed": 0,
+        "in": 693,
+        "out": 1096
+      }
+    }
+  }
+}

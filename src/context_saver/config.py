@@ -1,12 +1,14 @@
 """Load settings from config.toml at the project root."""
 
+import os
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 # src/context_saver/config.py -> parents[2] is the project root
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = PROJECT_ROOT / "config.toml"
+# CONTEXT_SAVER_CONFIG lets a run use another config file (the benchmarks use this).
+CONFIG_PATH = Path(os.environ.get("CONTEXT_SAVER_CONFIG", PROJECT_ROOT / "config.toml"))
 
 
 @dataclass(frozen=True)

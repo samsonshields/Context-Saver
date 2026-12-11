@@ -1,6 +1,7 @@
 """Small wrapper around any OpenAI-compatible server (Bionic/LM Studio, mlx_lm.server, Ollama)."""
 
 import re
+import threading
 
 import numpy as np
 from openai import APIConnectionError, APIStatusError, OpenAI
@@ -24,6 +25,10 @@ class LLM:
         self.cfg = cfg
         self.client = OpenAI(base_url=cfg.base_url, api_key="local",
                              timeout=cfg.timeout_s, max_retries=1)
+        # Running totals reported by the server, used by the benchmarks for tokens/second.
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
+        self._usage_lock = threading.Lock()  # map_reduce calls chat() from several threads
 
     def chat(self, system: str, user: str) -> str:
         messages = [
@@ -50,6 +55,11 @@ class LLM:
                 f"Local model server returned HTTP {e.status_code}. "
                 f"Is the model '{self.cfg.model}' downloaded? Check with `lms ls`."
             ) from e
+
+        if resp.usage:
+            with self._usage_lock:
+                self.prompt_tokens += resp.usage.prompt_tokens
+                self.completion_tokens += resp.usage.completion_tokens
 
         choice = resp.choices[0]
         text = choice.message.content or ""
