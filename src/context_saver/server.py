@@ -7,6 +7,7 @@ from .tools.diff import explain_diff as _explain_diff
 from .tools.logs import digest_logs as _digest_logs
 from .tools.notes import index_notes as _index_notes
 from .tools.notes import search_notes as _search_notes
+from .tools.status import server_status as _server_status
 from .tools.summarize import summarize_file as _summarize_file
 
 mcp = MCPServer("context-saver")
@@ -100,6 +101,17 @@ def index_notes(folder: str | None = None, force: bool = False) -> str:
         force: Re-embed every file, even unchanged ones.
     """
     return _index_notes(embedder, guard, config.notes, folder, force)
+
+
+@mcp.tool()
+def server_status() -> str:
+    """Check whether Context Saver is ready: is the local model server reachable, are the chat
+    and embedding models loaded, which folders can be read, and how big the notes index is.
+
+    Use when another Context Saver tool returns an error, or before a long task to confirm the
+    local models are up. It changes nothing.
+    """
+    return _server_status(config)
 
 
 def main() -> None:
