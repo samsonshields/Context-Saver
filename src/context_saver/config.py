@@ -40,10 +40,25 @@ class ChunkingConfig:
 
 
 @dataclass(frozen=True)
+class EmbeddingsConfig:
+    base_url: str = "http://localhost:1235/v1"
+    model: str = "text-embedding-nomic-embed-text-v1.5"
+    timeout_s: float = 60
+
+
+@dataclass(frozen=True)
+class NotesConfig:
+    root: str = ""                                 # default folder for search_notes
+    index_path: str = "~/.context-saver/index.sqlite"
+
+
+@dataclass(frozen=True)
 class Config:
     chat: ChatConfig
     safety: SafetyConfig
     chunking: ChunkingConfig
+    embeddings: EmbeddingsConfig
+    notes: NotesConfig
 
 
 def load_config(path: Path = CONFIG_PATH) -> Config:
@@ -52,4 +67,6 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
         chat=ChatConfig(**data.get("chat", {})),
         safety=SafetyConfig(**data.get("safety", {})),
         chunking=ChunkingConfig(**data.get("chunking", {})),
+        embeddings=EmbeddingsConfig(**data.get("embeddings", {})),
+        notes=NotesConfig(**data.get("notes", {})),
     )

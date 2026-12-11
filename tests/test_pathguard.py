@@ -82,3 +82,10 @@ def test_no_roots_means_nothing_is_readable(tmp_path):
     (tmp_path / "a.txt").write_text("x")
     with pytest.raises(PathError, match="none configured"):
         PathGuard(SafetyConfig()).read(str(tmp_path / "a.txt"))
+        
+
+def test_check_dir_accepts_folders_only(setup):
+    guard, allowed, _ = setup
+    assert guard.check_dir(str(allowed)) == allowed.resolve()
+    with pytest.raises(PathError, match="not a folder"):
+        guard.check_dir(str(allowed / "notes.md"))

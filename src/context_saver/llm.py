@@ -1,8 +1,11 @@
 """Small wrapper around any OpenAI-compatible server (Bionic/LM Studio, mlx_lm.server, Ollama)."""
 
 import re
+
+import numpy as np
 from openai import APIConnectionError, APIStatusError, OpenAI
-from .config import ChatConfig
+
+from .config import ChatConfig, EmbeddingsConfig
 
 THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 EMPTY_THINK = "<think>\n\n</think>\n\n"
@@ -58,3 +61,35 @@ class LLM:
                 "It may have spent its whole token budget reasoning."
             )
         return text
+
+
+class Embedder:
+    """Turns text into vectors using an OpenAI-compatible embeddings endpoint."""
+
+    BATCH = 32  # texts per request
+
+    def __init__(self, cfg: EmbeddingsConfig):
+        self.cfg = cfg
+        self.client = OpenAI(base_url=cfg.base_url, api_key="local",
+                             timeout=cfg.timeout_s, max_retries=1)
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        """Return one row per text, each scaled to length 1 so a dot product is cosine similarity."""
+        vectors = []
+        try:
+            for i in range(0, len(texts), self.BATCH):
+                resp = self.client.embeddings.create(model=self.cfg.model,
+                                                     input=texts[i:i + self.BATCH])
+                vectors.extend(item.embedding for item in resp.data)
+        except APIConnectionError as e:
+            raise LLMError(
+                f"Embedding server not reachable at {self.cfg.base_url}. "
+                "Open Bionic and start the server, or run `lms server start --port 1235`."
+            ) from e
+        except APIStatusError as e:
+            raise LLMError(
+                f"Embedding server returned HTTP {e.status_code}. Is '{self.cfg.model}' loaded? "
+                f"Run `lms load {self.cfg.model}`."
+            ) from e
+        matrix = np.array(vectors, dtype=np.float32)
+        return matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
