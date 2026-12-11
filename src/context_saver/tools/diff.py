@@ -7,6 +7,7 @@ from pathlib import Path
 from ..chunker import map_reduce, split_text
 from ..config import ChunkingConfig
 from ..llm import LLM, LLMError
+from ..metrics import note
 from ..pathguard import PathError, PathGuard
 
 PROMPTS = Path(__file__).parent.parent / "prompts"
@@ -90,6 +91,7 @@ def explain_diff(llm: LLM, guard: PathGuard, chunking: ChunkingConfig,
         return f"No {what} in {repo.name}.{hint}"
 
     chunks = split_diff(diff, chunking.chunk_chars, chunking.overlap_chars)
+    note(input_chars=len(diff), chunks=len(chunks))
     prefix = f"Repository: {repo.name}\nShowing: {what}\n"
     try:
         if len(chunks) == 1:

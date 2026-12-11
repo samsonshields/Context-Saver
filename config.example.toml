@@ -23,3 +23,6 @@ model = "text-embedding-nomic-embed-text-v1.5"
 [notes]
 root = "~/notes"                               # default folder for search_notes
 index_path = "~/.context-saver/index.sqlite"
+
+[metrics]
+path = "~/.context-saver/metrics.jsonl"   # one JSON line per tool call

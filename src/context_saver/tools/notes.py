@@ -17,6 +17,7 @@ import numpy as np
 from ..chunker import split_text
 from ..config import NotesConfig
 from ..llm import Embedder, LLMError
+from ..metrics import note
 from ..pathguard import PathError, PathGuard
 
 EXTENSIONS = {".md", ".markdown", ".txt"}
@@ -134,6 +135,7 @@ def index_notes(embedder: Embedder, guard: PathGuard, cfg: NotesConfig,
         root = _folder(guard, cfg, folder)
         with closing(open_index(cfg.index_path)) as con:
             embedded, removed, added = refresh(con, embedder, guard, root, force)
+            note(chunks=added)
             total = con.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
     except (PathError, LLMError) as e:
         return f"Error: {e}"
@@ -155,6 +157,8 @@ def search_notes(embedder: Embedder, guard: PathGuard, cfg: NotesConfig,
         return f"Error: {e}"
     if not results:
         return f"No notes found in {root} (looked for {', '.join(sorted(EXTENSIONS))} files)."
+    # Without this tool, Claude would have to read the files the answers came from.
+    note(input_chars=sum(os.path.getsize(p) for p in {r[0] for r in results}))
 
     lines = [f'Top {len(results)} passages for "{query}" in {root} ({searched} searched):', ""]
     for i, (path, heading, text, score) in enumerate(results, 1):
