@@ -1,0 +1,365 @@
+[
+  {
+    "name": "qwen-mlx",
+    "label": "Qwen 3.5 9B \u00b7 MLX 4-bit",
+    "model": "qwen3.5-9b-mlx",
+    "format": "safetensors",
+    "engine": "mlx-llm",
+    "size_gb": 5.98,
+    "context_length": 8192,
+    "tokens_per_s": 55.9,
+    "quality": 20,
+    "quality_max": 20,
+    "mean_s": 16.96,
+    "median_s": 5.15,
+    "total_s": 169.6,
+    "crashes": 0,
+    "leaks": 0,
+    "prompt_tokens": 106398,
+    "completion_tokens": 7348,
+    "tasks": [
+      {
+        "task": "logs-errors",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 1.57,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 262,
+        "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout (network latency or database overload)\n2. Missing 'customer_id' in request data (invalid input payload)\n3. Payment gateway unavailability (external service outage)\n\nLook first at: 1 because it occurred 466 times, indicating a widespread infrastructure issue affecting the entire application.\n\n[source: 1,334,106 chars \u2192 digest: 832 chars \u00b7 1.6s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "logs-window",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 3.23,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 412,
+        "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout: Likely caused by network instability or the database server being unresponsive/overloaded at host db-1.\n2. Missing customer_id: Likely caused by a bug in the order processing logic where the required 'customer_id' field is not present in the incoming request payload.\n3. Payment gateway failure: Likely caused by a temporary outage or error on the external payment service side, as indicated by the 502 status code.\n4. Slow database query: Likely caused by a missing or inefficient index on the 'orders' table, leading to full table scans for large datasets.\n\nLook first at: 1 because it has the highest frequency (31 occurrences) and represents a critical infrastructure failure that could prevent all database operations.\n\n[source: 1,334,106 chars \u2192 digest: 1,425 chars \u00b7 3.2s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "spec-metrics",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 13.4,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 293,
+        "reply": "The SPEC.md file defines success metrics, measurement methodologies, and benchmark targets for evaluating an agent's performance against a raw-content baseline.\n\n*   **Token Reduction**: Target is \u2265 60% reduction, measured by comparing input/output character or token counts.\n*   **Task Quality**: Target is \u2265 90% of baseline quality, scored on a 0\u20132 scale (wrong/partial/correct) via A/B testing or LLM judging.\n*   **Latency**: Targets are p50 < 5s and p95 < 15s, logged per call.\n*   **Reliability**: Target is zero crashes.\n*   **Throughput & Memory**: Targets include tokens/sec and peak memory usage for model comparisons.\n*   **Model Comparison**: Benchmarks compare Qwen 3.5-9B (MLX vs GGUF), different sizes, and server overheads to justify defaults.\n*   **Data Storage**: Metrics are appended to a `metrics.jsonl` file for tracking.\n*   **Reporting & Baselines**: Actual measured numbers must be recorded in the README regardless of target achievement; quality and savings are compared against a scenario where the frontier agent reads raw content without the server.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,077 chars \u00b7 13.4s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "spec-absent",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 14.96,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 407,
+        "reply": "This file describes the architecture and implementation details of an MCP server designed to offload token-heavy reading jobs to a local LLM for summarization by a frontier agent.\n\n*   The server runs on a MacBook Pro with Apple M5 Pro and 24 GB unified memory, using Qwen 3.5-9B via MLX in 4-bit quantization through LM Studio by default.\n*   It provides tools including `summarize_file`, `digest_logs`, `explain_diff`, `search_notes`, `index_notes`, and `server_status` for the agent to invoke.\n*   Communication occurs via stdio/JSON-RPC, where Claude Code triggers tools and the server validates paths, chunks files, calls a local model via an OpenAI-compatible API, and logs metrics.\n*   The LLM client is a backend-agnostic wrapper using the `openai` package, exposing `chat()`, `embed()`, and `health()` methods to support various local servers.\n*   Configuration is managed via `config.toml`, defining chat/embeddings backends, model IDs, safety rules (allowed roots, deny patterns), and the metrics path.\n*   Logging is handled via Stdio transport to stderr or a file to prevent protocol corruption, with specific metrics written to `metrics.jsonl`.\n*   The project structure includes directories for context saving (`src/context_saver/`), tests, and benchmarks, with setup requiring LM Studio or optional MLX/Ollama servers.\n*   Benchmarks consist of a task suite, token estimation logic, quality evaluation (0\u20132 scoring), and model comparison across different configurations.\n\nThe file does not mention Kubernetes deployment.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,536 chars \u00b7 15.0s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "numpy-main-class",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 114.87,
+        "input_tokens_est": 73166,
+        "output_tokens_est": 369,
+        "reply": "This file defines the core implementation of NumPy's masked array functionality, specifically focusing on the `MaskedArray` class and its associated utilities for handling missing or invalid data.\n\n*   **Main Class**: `MaskedArray` is the primary class, serving as a subclass of `ndarray` to represent arrays with masked values.\n*   **Subclasses**: Includes `MaskedConstant` for immutable singleton instances and helper classes like `_MaskedUFunc` for masked operations.\n*   **Error Handling**: Provides specific error classes (`MAError`, `MaskError`) alongside standard `TypeError` and `ValueError` for validation.\n*   **Utility Functions**: Offers functions such as `masked_where`, `compressed`, `concatenate`, and conversion tools like `asarray`/`asanyarray`.\n*   **Identity Preservation**: A workaround exists to preserve object identity by returning existing `MaskedArray` instances if dtype and memory order match.\n*   **Construction Methods**: The `fromflex` function builds arrays from structured flexible-type data, while `fromfile` is explicitly marked as not yet implemented.\n*   **Conversion Helper**: The `_convert2ma` helper wraps standard NumPy functions to ensure they return `MaskedArray` objects instead of regular arrays.\n*   **Scope**: The file covers the definition, error handling, construction methods, and operation helpers required for masked array logic.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 1,380 chars \u00b7 114.9s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "code-grouping",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 5.85,
+        "input_tokens_est": 1376,
+        "output_tokens_est": 308,
+        "reply": "This file defines the `digest_logs` function to process noisy log files by stripping colors, filtering levels, grouping repeated messages, and suggesting likely causes via an LLM.\n\n*   **`parse_entries`**: Converts raw text into `Entry` objects by stripping ANSI codes, extracting log levels (e.g., ERROR), and appending continuation lines to the previous entry's `last_detail`.\n*   **`signature`**: Generates a unique key for grouping by removing timestamps and replacing variable data (UUIDs, IPs, hex numbers) with placeholders like `<uuid>` or `<ip>`.\n*   **`group_entries`**: Filters entries by log level rank and time range, then aggregates identical signatures into `Group` objects tracking count and timestamps.\n*   **`grouping logic`**: Repeated lines are grouped by their sanitized signature; the `count` field tracks how many times a specific issue occurred.\n*   **`MAX_GROUPS = 25`**: Limits the output to the top 25 distinct issues, appending a note if more exist.\n*   **`digest_logs`**: Orchestrates the pipeline, calling `group_entries`, rendering a summary table via `render`, and optionally querying an LLM for likely causes.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 1,142 chars \u00b7 5.9s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "code-overlap",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 7.36,
+        "input_tokens_est": 1001,
+        "output_tokens_est": 439,
+        "reply": "This file defines a `chunker` module that splits long text into manageable pieces for an LLM and summarizes them using a map-reduce pattern.\n\n*   **`split_text`**: The main entry point that packs natural text blocks into chunks of at most `max_chars` (default 6000), using `_hard_split` as a fallback when natural boundaries are unavailable.\n*   **Overlap usage**: The `overlap` parameter (default 300) is used exclusively within `_hard_split`. When a text segment cannot be split at a natural boundary (like a newline), the function forces a cut `overlap` characters before the previous segment ended to ensure continuity.\n*   **Natural boundaries**: The `_blocks` function identifies natural breaks using a regex (`_HEADER`) for Markdown headings, Python definitions (`def`, `class`), and decorators (`@`). A new block starts after a blank line or at these headers, unless the previous line was a decorator.\n*   **Map-Reduce logic**: The `map_reduce` function uses a `ThreadPoolExecutor` to summarize chunks in parallel. It then iteratively groups the resulting notes and re-summarizes them if their combined length exceeds `REDUCE_MAX_CHARS` (16,000 characters).\n*   **Hard split fallback**: If a natural block exceeds `max_chars`, `_hard_split` cuts it into fixed-size pieces. It attempts to cut at the last newline within a specific range; if none exists, it cuts exactly `overlap` characters from the end of the previous piece.\n*   **Limitations**: The file does not mention using overlap during the initial `split_text` phase or when grouping notes in the reduce step; overlap is only applied during the fallback hard splitting of oversized natural blocks.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 1,663 chars \u00b7 7.4s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "diff-auth",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 2.53,
+        "input_tokens_est": 90,
+        "output_tokens_est": 205,
+        "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The change removes admin permission checks from the `delete_user` endpoint, allowing any user to delete users regardless of their role.\n\nChanges:\n- app.py: Removed admin authorization logic and user lookup from the DELETE /admin/users/<user_id> route.\n\nRisks:\n- Security vulnerability: Any authenticated user can now delete any other user, bypassing the intended admin-only restriction.\n- Data integrity: Users without admin privileges could accidentally or maliciously delete other accounts, potentially breaking application functionality for those users.\n\nSuggested commit message:\nfix(auth): restore admin-only access to delete_user endpoint\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 701 chars \u00b7 2.5s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "diff-sql",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 4.45,
+        "input_tokens_est": 108,
+        "output_tokens_est": 334,
+        "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The diff introduces a new `search_orders` function and modifies the existing `find_orders` function to use string interpolation instead of parameterized queries, introducing SQL injection vulnerabilities.\n\nChanges:\n- search.py: Added `search_orders` function using string concatenation in SQL; changed `find_orders` to use f-strings instead of parameterized queries.\n\nRisks:\n- Critical security vulnerability in `find_orders`: Switching from parameterized queries (`?`) to f-strings allows SQL injection attacks via `customer_id`.\n- Critical security vulnerability in `search_orders`: String concatenation with user input (`term`) in a LIKE clause allows SQL injection.\n- Potential data integrity issues: If `customer_id` is not sanitized, malicious input could alter the query logic or expose unauthorized data.\n\nSuggested commit message:\nfix(search.py): Revert to parameterized queries and add secure search function\n\nOptional body:\n- Restores SQL injection protection in `find_orders` by reverting to parameterized queries.\n- Adds new `search_orders` function using safe LIKE pattern matching with proper escaping or parameterization.\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 1,216 chars \u00b7 4.4s \u00b7 model qwen3.5-9b-mlx]"
+      },
+      {
+        "task": "diff-docs",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 1.34,
+        "input_tokens_est": 67,
+        "output_tokens_est": 114,
+        "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: Added a new \"Setup\" section to the README with installation and environment variable instructions.\n\nChanges:\n- README.md: Added setup instructions for dependencies and database configuration.\n\nRisks:\nNone spotted\n\nSuggested commit message:\ndocs(README): add setup instructions\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 338 chars \u00b7 1.3s \u00b7 model qwen3.5-9b-mlx]"
+      }
+    ]
+  },
+  {
+    "name": "qwen-gguf",
+    "label": "Qwen 3.5 9B \u00b7 GGUF Q4_K_M",
+    "model": "bench/qwen3.5-9b",
+    "format": "gguf",
+    "engine": "llama.cpp",
+    "size_gb": 5.63,
+    "context_length": 8192,
+    "tokens_per_s": 45.5,
+    "quality": 20,
+    "quality_max": 20,
+    "mean_s": 24.82,
+    "median_s": 5.8,
+    "total_s": 248.2,
+    "crashes": 0,
+    "leaks": 0,
+    "prompt_tokens": 107174,
+    "completion_tokens": 7901,
+    "tasks": [
+      {
+        "task": "logs-errors",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 2.87,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 304,
+        "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout due to host db-1 being unreachable or overloaded.\n2. Missing customer_id field in the incoming request data causing a KeyError during order processing.\n3. Payment gateway returning a 502 Bad Gateway error, indicating the payment service is down or unresponsive.\n\nLook first at: Item 1 because it has the highest frequency (466 occurrences) and involves database connectivity, which could cascade into failures for other services if not resolved immediately.\n\n[source: 1,334,106 chars \u2192 digest: 998 chars \u00b7 2.9s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "logs-window",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 3.43,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 407,
+        "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. Database connection timeout; likely cause is network instability or the database server being overloaded/unreachable.\n2. Missing customer_id in request data; likely cause is a client sending malformed requests or an upstream service failing to pass required headers/parameters.\n3. Payment gateway returning 502 Bad Gateway; likely cause is the payment provider's service being temporarily unavailable or misconfigured.\n4. Slow database query execution; likely cause is missing indexes on the orders table or inefficient query logic for large datasets.\n\nLook first at: Item 1, because it has the highest frequency (31 occurrences) and indicates a critical infrastructure failure preventing application connectivity to the database.\n\n[source: 1,334,106 chars \u2192 digest: 1,403 chars \u00b7 3.4s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "spec-metrics",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 19.89,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 338,
+        "reply": "The file defines success metrics, targets, and evaluation methods for a benchmark suite assessing token reduction, task quality, latency, and system stability using Qwen models on an M5 Pro MacBook.\n\n*   **Token Reduction Target:** Achieve at least 60% reduction, calculated as `1 \u2212 (output_tokens / input_tokens)` averaged over tasks.\n*   **Task Quality Target:** Maintain a score of \u226590% relative to baseline, where individual tasks are scored 0\u20132 (wrong/partial/correct).\n*   **Latency Targets:** Ensure p50 latency is under 5 seconds and p95 latency is under 15 seconds.\n*   **Stability Target:** Record zero crashes across the entire benchmark suite.\n*   **Benchmark Suite Scope:** Construct a collection of 10\u201315 realistic tasks with known correct answers to measure performance against baselines.\n*   **Model Comparison Goals:** Evaluate Qwen 3.5-9B MLX versus GGUF formats, server overhead, and tradeoffs between larger (12\u201314B) and smaller (~4B) models.\n*   **Evaluation Methodology:** Execute tasks twice in Claude Code with Context Saver disabled and enabled, scoring results manually or via an automated LLM judge.\n*   **Deliverable Output:** Generate a `bench/RESULTS.md` file containing tables and charts by running `uv run bench/run_all.py`.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,256 chars \u00b7 19.9s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "spec-absent",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 23.59,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 455,
+        "reply": "The file is a specification for \"Project Context Saver,\" an MCP server designed to summarize local files using LLMs on Apple M5 Pro hardware to reduce tokens and ensure privacy.\n\n*   **Architecture**: The server accepts requests via stdio/JSON-RPC, validates paths against allowed roots, chunks files using map-reduce logic, and summarizes content before logging metrics to `metrics.jsonl`.\n*   **MCP Tools**: Available tools include `summarize_file`, `digest_logs` (handles ANSI colors), `explain_diff` (uses git diff), `search_notes` (semantic search via SQLite/numpy or ChromaDB), `index_notes`, and `server_status`.\n*   **Safety Mechanisms**: The system rejects files exceeding 2 MB, containing binary data, matching credential patterns, or located outside configured allowed roots.\n*   **Model Support**: Supports LM Studio, `mlx_lm.server`, and Ollama backends; requires disabling reasoning mode for Qwen prompts (default model is Qwen 3.5-9B MLX 4-bit).\n*   **Client Implementation**: Uses the `openai` package with a local server configuration (`base_url: \"local\"`), wrapping calls in an `LLM` class that handles timeouts, retries, and reasoning block stripping.\n*   **Logging & Metrics**: Logs must go to stderr or a file (stdout is reserved for MCP protocol); metrics recorded include tool usage, model name, latency, and token estimates.\n*   **Configuration**: Settings are defined in `config.toml`, specifying backends, models, safety rules (`allowed_roots`, `deny_patterns`), and data paths.\n*   **Benchmarks & Setup**: Includes benchmark tasks, a comparison script (`compare_models.py`), quality scoring (0\u20132 scale), and project milestones ranging from M1 to M7.\n\nThe file does not mention Kubernetes deployment.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,726 chars \u00b7 23.6s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "numpy-main-class",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 172.53,
+        "input_tokens_est": 73166,
+        "output_tokens_est": 332,
+        "reply": "The file defines the core functionality of NumPy's Masked Array module, specifically focusing on the `MaskedArray` class and its supporting utilities for handling arrays with missing or invalid values.\n\n*   The **`MaskedArray`** class extends `ndarray` to manage missing data using masks, fill values, and domain checks.\n*   It supports construction via `__new__`, item access through `__getitem__`/`__setitem__`, and aggregation operations like `sum`, `mean`, `var`, and `std`.\n*   Utility functions include helpers for fill values (`default_fill_value`, `filled`), mask manipulation, conditional selection, and array conversion.\n*   Special classes defined include the immutable **`MaskedConstant`** singleton and internal operation classes such as `_MaskedUnaryOperation` and `_MaskedBinaryOperation`.\n*   The class is returned by creation functions like `asanyarray`, `fromflex`, and wrappers around standard NumPy functions via `_convert2ma`.\n*   Specific methods handle masking control (`harden_mask`, `unshare_mask`) and sorting (`sort`, `argsort`).\n*   Linear algebra operations such as `dot`, `inner`, and `outer` are supported.\n*   The **`fromfile`** function is explicitly noted as not yet implemented for this class.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 1,228 chars \u00b7 172.5s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "code-grouping",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 8.38,
+        "input_tokens_est": 1376,
+        "output_tokens_est": 327,
+        "reply": "The file `logs.py` defines a `digest_logs` function that processes noisy log files by stripping colors, filtering levels, and grouping repeated messages to identify distinct issues.\n\n- **Grouping Logic**: The `group_entries` function groups lines by their \"signature,\" which is generated by the `signature` function.\n- **Signature Generation**: This function removes timestamps via regex substitution, replaces variable parts (UUIDs, hex codes, IPs, numbers) with placeholders like `<uuid>` or `<n>`, and appends any trailing detail from continuation lines (`last_detail`).\n- **Grouping Mechanism**: Lines are grouped into a dictionary using `groups.setdefault(signature(e), Group(...))`. If two log lines produce the same signature after variable masking, they fall into the same group regardless of their original text.\n- **Sorting**: Groups are sorted by severity (using `RANK`) and frequency (`count`), with most severe and frequent issues appearing first.\n- **Limit**: The `render` function truncates output to `MAX_GROUPS = 25` distinct issues, appending a note if more exist.\n- **Continuation Handling**: Lines without a log level are appended as detail to the previous entry via `entries[-1].last_detail`.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 1,213 chars \u00b7 8.4s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "code-overlap",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 7.4,
+        "input_tokens_est": 1001,
+        "output_tokens_est": 307,
+        "reply": "The file `chunker.py` is a Python module that splits long text into manageable pieces and summarizes them using a map-reduce pattern.\n\n- `_blocks`: Splits text at natural boundaries like headers or blank lines to create initial blocks.\n- `_hard_split`: A fallback function that cuts text into fixed-size pieces when no natural boundary exists; it explicitly uses an `overlap` parameter to ensure continuity by starting each new piece `overlap` characters before the previous one ended.\n- `split_text`: The main splitting function that packs natural blocks into chunks of at most `max_chars` (default 6000). If a single block exceeds this limit, it calls `_hard_split` using the provided `overlap` argument (default 300) to break it down.\n- `map_reduce`: Orchestrates summarization by first mapping over chunks and then reducing results; it groups notes if their combined length exceeds `REDUCE_MAX_CHARS` (16,000 characters).\n- `_group`: Groups summary notes based on character limits without using overlap logic.\n- The file does not mention any other usage of overlap outside the `_hard_split` fallback mechanism within `split_text`.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 1,134 chars \u00b7 7.4s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "diff-auth",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 4.2,
+        "input_tokens_est": 90,
+        "output_tokens_est": 214,
+        "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The change removes admin authentication and authorization checks from the `/admin/users/<int:user_id>` DELETE endpoint, allowing any user to delete users.\n\nChanges:\n- app.py: Removed calls to `current_user` and the associated permission check (`if user is None or not user.is_admin`) before deleting a user.\n\nRisks:\n- Security vulnerability: Any authenticated user (or unauthenticated if auth middleware is missing) can now delete any user account, bypassing role-based access control. This could lead to data loss or privilege escalation depending on the application's security model.\n\nSuggested commit message:\nfix(admin): remove insecure admin check from delete_user endpoint\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 735 chars \u00b7 4.2s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "diff-sql",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 3.92,
+        "input_tokens_est": 108,
+        "output_tokens_est": 253,
+        "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The change modifies a database query to use string concatenation instead of parameterized queries and adds a new function with an unparameterized LIKE clause, introducing severe SQL injection vulnerabilities.\n\nChanges:\n- search.py: Replaced parameterized placeholder `?` with direct string interpolation in one query and added a second query using string concatenation for the LIKE operator.\n\nRisks:\n- Critical security vulnerability: Both queries are now susceptible to SQL injection attacks because user input (`customer_id`, `term`) is directly embedded into the SQL string without sanitization or parameter binding. An attacker could manipulate these inputs to read, modify, or delete arbitrary data from the database.\n\nSuggested commit message:\nfix(search): revert unsafe string interpolation in SQL queries\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 891 chars \u00b7 3.9s \u00b7 model bench/qwen3.5-9b]"
+      },
+      {
+        "task": "diff-docs",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 2.01,
+        "input_tokens_est": 67,
+        "output_tokens_est": 128,
+        "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: Adds a \"Setup\" section to the README.md file documenting how to install dependencies and configure the database URL.\n\nChanges:\n- README.md: Added instructions for installing dependencies via pip and setting the DATABASE_URL environment variable.\n\nRisks:\n- None spotted\n\nSuggested commit message:\ndocs(readme): add setup instructions\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 394 chars \u00b7 2.0s \u00b7 model bench/qwen3.5-9b]"
+      }
+    ]
+  },
+  {
+    "name": "lfm-mlx",
+    "label": "LFM2.5 24B-A2B \u00b7 MLX 4-bit",
+    "model": "lfm2.5-24b-a2b-mlx",
+    "format": "safetensors",
+    "engine": "mlx-llm",
+    "size_gb": 13.59,
+    "context_length": 8192,
+    "tokens_per_s": 123.7,
+    "quality": 14,
+    "quality_max": 20,
+    "mean_s": 19.5,
+    "median_s": 5.75,
+    "total_s": 195.0,
+    "crashes": 0,
+    "leaks": 0,
+    "prompt_tokens": 116402,
+    "completion_tokens": 23430,
+    "tasks": [
+      {
+        "task": "logs-errors",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 6.71,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 715,
+        "reply": "3 distinct error issue(s) in app.log (517 matching entries out of 20,000):\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n\nLikely causes (local model's guess, check before acting):\n0. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n</think>\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n   Cause: Database connection pool exhaustion or misconfiguration causing timeouts.\n\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n   Cause: Missing or invalid key in api.orders request handling (likely a missing customer lookup).\n\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08:32,274 ERROR payments - Payment gateway returned 502 for order 42179\n   Cause: Payment gateway returning HTTP 502 (bad gateway) errors, possibly due to upstream service unavailability.\n\nLook first at: item 1 \u2014 highest frequency (466), ongoing db.pool timeouts suggest systemic resource/connection problem that may be causing the other errors.</think>\n\n1. [ERROR] \u00d7466 \u00b7 2026-12-01 08:40:09 \u2192 2026-12-01 10:38:08\n   2026-12-01 08:40:09,655 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n   Cause: Database connection pool exhaustion or misconfiguration causing timeouts.\n\n2. [ERROR] \u00d741 \u00b7 2026-12-01 09:20:07 \u2192 2026-12-01 10:37:33\n   2026-12-01 09:20:07,178 ERROR api.orders - Unhandled exception in /api/orders (request_id=3c31c67b)\n   \u21b3 KeyError: 'customer_id'\n   Cause: Missing or invalid key in api.orders request handling (likely a missing customer lookup).\n\n3. [ERROR] \u00d710 \u00b7 2026-12-01 10:08:32 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:08\n\n[source: 1,334,106 chars \u2192 digest: 2,638 chars \u00b7 6.7s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "logs-window",
+        "kind": "logs",
+        "tool": "digest_logs",
+        "score": 2,
+        "seconds": 6.77,
+        "input_tokens_est": 333527,
+        "output_tokens_est": 810,
+        "reply": "4 distinct warning/error issue(s) in app.log (102 matching entries out of 20,000):\n\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee)\n   \u21b3 KeyError: 'customer_id'\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n\nLikely causes (local model's guess, check before acting):\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   Example: 2026-12-01 10:30:17,490 ERROR db.pool - Database connection failed: timeout after 30s (host=db-1, attempt=1)\n   Most likely cause: The db.pool is timing out to establish a connection (host=db-1, attempt=1), indicating the database pool is exhausted or misconfigured.\n\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   Example: 2026-12-01 10:31:16,873 ERROR api.orders - Unhandled exception in /api/orders (request_id=19eef2ee) \u21b3 KeyError: 'customer_id'\n   Most likely cause: The api.orders handler is throwing a KeyError for the 'customer_id' field, suggesting that customer data is missing or improperly keyed in requests.\n\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   Example: 2026-12-01 10:33:59,289 ERROR payments - Payment gateway returned 502 for order 33919\n   Most likely cause: The payment gateway is returning HTTP 502 errors (likely a server error on the payment side) for specific orders, indicating transient or persistent gateway failures.\n\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   Example: 2026-12-01 10:30:13,428 WARN db.query - Slow query took 2132ms: SELECT * FROM orders WHERE id = 29157\n   Most likely cause: The db.query is timing out on a specific query (id=29157) that takes 2132ms, indicating a slow or blocking database operation on the orders table.\n\nLook first at: 1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08 \u2014 frequency (31 occurrences) and severity (database connection failures are critical); it started at the earliest timestamp, so investigate first.\n\n<|tool_call_start|>[thinkname]\n1. [ERROR] \u00d731 \u00b7 2026-12-01 10:30:17 \u2192 2026-12-01 10:38:08\n   Most likely cause: db.pool connection timeout (host=db-1, attempt=1) \u2014 frequent and started earliest.\n2. [ERROR] \u00d77 \u00b7 2026-12-01 10:31:16 \u2192 2026-12-01 10:37:33\n   Most likely cause: api.orders KeyError on 'customer_id' \u2014 unhandled exception in order processing.\n3. [ERROR] \u00d72 \u00b7 2026-12-01 10:33:59 \u2192 2026-12-01 10:33:59\n   Most likely cause: Payment gateway HTTP 502 errors for order 33919 \u2014 payment failures.\n4. [WARN] \u00d762 \u00b7 2026-12-01 10:30:13 \u2192 2026-12-01 10:38:06\n   Most likely cause: db.query slow query (SELECT * FROM orders WHERE id = 29157) \u2014 repeated slowness on a specific query.\nLook first at: 1. [ERROR] \u00d731 \u00b7 2026-12-\n\n[source: 1,334,106 chars \u2192 digest: 3,011 chars \u00b7 6.8s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "spec-metrics",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 0,
+        "seconds": 16.47,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 436,
+        "reply": "**File:** SPEC.md \u2014 a specification for an LLM client server that runs success-metric tracking and logging (benchmarks, tool calls, and metrics output) on a local LM Studio backend.\n\n- `LLM` wrapper class: wraps `client.chat.completions.create`, `client.embeddings.create`, and `health()` (which calls GET /v1/models); tests mock it; keep model loaded between calls (auto-unload off or long TTL).\n- `server_status` helper: returns backend name, reachability, configured models, allowed folders, index stats, and running token-savings totals; LM Studio server not reachable at localhost:1234 \u2192 start with `lms server start`.\n- Tool calls (`digest_logs`, `explain_diff`, `search_notes`, `index_notes`, `server_status`) are MCP protocol; stray prints corrupt stdout \u2192 send logs to stderr or file.\n- `metrics.jsonl`: one JSON object per tool call (ts, tool, model, backend, input/output chars, estimates, latency, chunks, ok).\n- Success metrics: task suite (bench/tasks/), 10\u201315 realistic tasks with known answers; token estimates \u2248 chars/4; quality eval score 0\u20132 per task (A: context saver disabled, B: enabled); score against known answer.\n- Model/backend comparison (bench/compare_models.py): Qwen 3.5-9B MLX 4-bit (LM Studio) default; optional Qwen 3.5-9B GGUF Q4_K_M (Ollama or LM Studio); MLX vs GGUF same model/compression, different engine; smaller models (~4B) set quality floor.\n\n**bench/RESULTS.md:** table of per-tool-call metrics (ts, tool, model, backend, input/output chars, latency, chunks, ok) plus 1\u20132 charts (e.g., bar chart of token reduction by tool; line plot of latency vs. input size), regenerated by `uv run bench/run_all.py`.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 1,648 chars \u00b7 16.5s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "spec-absent",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 0,
+        "seconds": 19.27,
+        "input_tokens_est": 5662,
+        "output_tokens_est": 743,
+        "reply": "**File:** SPEC.md \u2014 a specification for the Context Saver MCP server project (Kubernetes deployment context).  \n**Purpose:** Define tools, classes, settings, and success metrics for a backend\u2011agnostic LLM client (OpenAI + embedding models) served via MCP, with logging and metrics.\n\n- **Tools:** `summarize_file(path, focus=\"auth errors\")`, `digest_logs(path, level, since?)`, `explain_diff(repo_path, ref)`, `search_notes(query, top_k, folder)`, `index_notes(folder, force)`, `server_status()` \u2014 all read\u2011only.\n- **Classes/Components:** Context Saver server (Python, FastMCP), LM Studio, Qwen 3.5\u20119B MLX 4-bit (default chat), embedding models (e.g., nomic-embed-text).\n- **Settings:** Hardware: MacBook Pro, Apple M5 Pro, 24 GB unified memory; Language: Python 3.11+; Default model Qwen 3.5\u20119B MLX 4-bit via LM Studio; Context length 8192 in LM Studio; max file size ~2 MB.\n- **Errors/Constraints:** Read\u2011only tools (no writes/moves/deletions); fail gracefully; no credential files (.env, *.pem, id_*); path guard on allowed_roots; no reading files over max_file_bytes or binary files (null\u2011byte check); denylist .git/, node_modules/, .venv/.\n- **Metrics:** Token reduction \u2265 60% fewer tokens; task quality \u2265 90% of baseline; latency p50 < 5 s, p95 < 15 s per tool call (files up to 200 KB); reliability: 0 crashes.\n- **Architecture:** Claude Code \u2192 calls `summarize_file`; Context Saver server (Python, FastMCP); LM Studio + Qwen 3.5\u20119B MLX 4-bit; OpenAI\u2011compatible HTTP (localhost:1234/v1) for LM Studio, mlx_lm.server, Ollama.\n- **Model choices:** Default Qwen 3.5\u20119B MLX 4-bit; quality 12\u201314 B model; embedding <1 GB.\n- **Deployment:** Keep the model loaded between calls (auto\u2011unload off or long TTL).\n- **Logging:** With stdio transport, stdout carries the MCP protocol; stray prints corrupt it \u2014 send logging to stderr or a file. Metrics go to `metrics.jsonl`, one JSON object per tool call.\n- **Non\u2011goals:** Do not replace Claude\u2019s reasoning; no fine\u2011tuning; no GUI; non\u2011Mac platforms not tested.\n\n**Part 1 notes (Kubernetes deployment context):**  \n- `OpenAI(base_url=cfg.chat.base_url, api_key=\"local\")` \u2014 official openai Python package pointed at the local server; local servers ignore the key, but the package requires one.  \n- `LLM` class wrapping: `chat()`, `embed()`, `health()` \u2014 tests mock this; tools never touch the HTTP client directly.  \n- `client.chat.completions.create(...)` and `client.embeddings.create(...)` \u2014 the two calls that cover everything.  \n- `health()` \u2192 `GET /v1/models` to check the server is up and the configured model is available.  \n- Timeouts + one retry on connection failure; if server is down, return a clear message like \"LM Studio server not reachable at localhost:1234; start it from the Developer tab or run `lms server start`\".  \n- Settings: `chat` backend `\"lmstudio\"`, base_url `\"http://localhost:1234/v1\"`, model `\"qwen3.\n\n[source: 22,648 chars in 2 chunk(s) \u2192 summary: 2,876 chars \u00b7 19.3s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "numpy-main-class",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 128.42,
+        "input_tokens_est": 73166,
+        "output_tokens_est": 818,
+        "reply": "File: numpy_ma_core.py \u2014 core module for NumPy masked arrays, defining the MaskedArray class and its operations.\n\n- Main class: `MaskedArray` (subclass of np.ndarray) represents arrays with missing/masked values; supports data, mask, fill_value, hard_mask, and operations.\n- Core purpose: enable structured handling of invalid/missing elements; ufuncs, indexing, views respect the mask and manage fill values.\n- Key attributes: data (underlying array), mask (boolean invalid entries; nomask as np.False_), fill_value, hard_mask, keep_mask, shrink, order (C/F/A/K).\n- Behavior: __new__ builds a new masked array from data and optional mask, optionally copying/resizing the mask; supports __array_wrap__ (ufunc hook), view(), __getitem__, _setmask__.\n- Mask propagation: result._mask set/copied by context; views avoid side effects, masks may be copied/resized (e.g., result._mask = result._mask.reshape(self.shape) or view).\n- Fill value: finalizes fill for masked entries; _check_fill_value checks/resets against dtype, and structured arrays get default fill value.\n- Operations: __array_wrap__ (ufunc hook, mask wrapping), view(), __getitem__, _setmask__.\n- Mask updates: result._mask set/copied by context; views avoid side effects, masks may be copied/resized.\n- Errors/limitations: no reliable way to know input array/mask relationship; copy/order adjustments when dtypes change; fill_value reset depends on dtype/fill_value.\n- Hard/soft masks: self._hardmask controls whether unmasking is allowed; soft masks update more slowly.\n- Setitem safety: __setitem__ avoids setting NaNs in integer/float arrays and never corrupts the mask; uses np.errstate(over='ignore', invalid='ignore').\n- Mask updates: _set_dtype, shape setters, __setmask__ ensure mask consistency with data shape/dtype; recordmask returns a boolean array indicating fully-masked records.\n- Printing: _MaskedPrintOption defaults to '--' for missing data; legacy print templates provided as strings.\n- Data: empty_like returns an empty array with same shape and mask; views are taken to avoid side effects.\n- power, argsort, sort use _frommethod wrappers with explicit mask handling via getmask, filled, and fill_value.\n- compressed returns non-masked data as a 1-D array; concatenate preserves masks and uses _shrinkmask.\n- left_shift/right_shift apply bitwise shift to masked data, preserving masks; put and take are array operations supporting indices/values/mode for masked arrays.\n- MaskedArray is the main class; it represents masked arrays with data, a mask, and a fill value for handling missing/invalid entries.\n- putmask(a, mask, values) implements conditional element replacement in a MaskedArray; if a is not already a MaskedArray, it falls back to a.put(indices, values, mode=mode).\n- Other functions (transpose, reshape, resize, ndim, shape, size, diff) are masked-array versions of NumPy counterparts; _mask_propagate propagates masked values across 1\u2011d vectors, ensuring rows/columns with any mask are fully masked.\n- where, nonzero, choose, round/_round_ , dot, _mask_propagate are key functions; settings like fill_value, mode ('raise', 'wrap', 'clip'), and strict=True/False are used.\n\n[source: 292,662 chars in 25 chunk(s) \u2192 summary: 3,171 chars \u00b7 128.4s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "code-grouping",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 4.78,
+        "input_tokens_est": 1376,
+        "output_tokens_est": 565,
+        "reply": "**digest_logs.py** implements a log\u2011digestion pipeline that strips ANSI colors, parses entries (level + timestamp), groups repeated messages by signature, and counts occurrences to produce a concise list of distinct issues.\n\n- **Entry / Group dataclasses** hold level, timestamp, line, and example details; `Group` tracks count/first\u2011/last\u2011seen.\n- **Signature** blanks out variable parts (timestamps, IDs, numbers) so repeats become identical strings.\n- **group_entries** filters by `RANK` (level \u2265 threshold) and optional `since`, groups by signature, then sorts: most severe (`CRITICAL` > `ERROR` > `WARN`) and most frequent first.\n- **render** formats each group as a numbered line with severity, count, time span, example text, and optional detail.\n- **digest_logs** calls `guard.read(path)`, parses the text, groups it, then invokes a local LLM with `PROMPT` to guess causes; returns a summary string including character counts and elapsed time.\n- **MIN_RANK** enforces that only `error`, `warn` or `all` levels are processed; invalid input returns an error message.\n- **MAX_GROUPS=25** caps the output; if more groups exist, a note is appended.\n\n**Focus topic \u2013 repeated log lines grouped:** The file does exactly this: it strips colors, keeps only chosen\u2011level lines, groups repeated messages by signature (timestamps/IDs/numbers blanked), and counts them to produce a short list of distinct issues.\n\n**Key surprising points:**\n- `signature()` uses fixed placeholders for timestamps, UUIDs, hex IDs, and IP addresses so repeats collapse to the same string.\n- `group_entries` uses `_parse_time` on a `since` argument, so the caller must supply a parseable timestamp or an error is returned.\n- The LLM prompt (`logs_digest.md`) and the `PROMPT` variable are external; this code itself is a deterministic preprocessing layer.\n\n**Summary (under 200 words):** The file implements `digest_logs` that reads a log via `guard.read`, parses entries, groups repeated messages by signature with severity/frequency ordering, and returns a concise report including example lines and guessed causes; it only accepts `error`/`warn`/`all` levels and caps output at 25 groups.\n\n[source: 5,502 chars in 1 chunk(s) \u2192 summary: 2,165 chars \u00b7 4.8s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "code-overlap",
+        "kind": "summarize",
+        "tool": "summarize_file",
+        "score": 2,
+        "seconds": 4.01,
+        "input_tokens_est": 1001,
+        "output_tokens_est": 549,
+        "reply": "chunker.py is a utility for splitting long text into manageable chunks and summarizing them via map-reduce; it uses ThreadPoolExecutor to parallelize chunk summarization. Key functions: _blocks splits text at natural boundaries; _hard_split provides fixed-size fallback with overlap for blocks without clear breaks; split_text combines both into chunks \u2264 max_chars; _group groups chunk notes for reduction; _numbered formats them with numbering; map_reduce executes the parallel summary and final reduction. The overlap parameter (default 300) controls how chunk summaries are grouped during the reduce phase, and chunks must fit within a 8192-token window (~4 chars per token). The code intentionally avoids reading the file itself.\n\n_chunked.py: splits text into map-reduce chunks with overlap for grouping.</think>\n\n```python\nchunker.py is a utility that splits long text into map-reduce chunks (via _blocks/_hard_split/split_text), summarizes each chunk in parallel with ThreadPoolExecutor, and merges the results using _numbered/_group for a final reduction.\n```\n\n- `_blocks` cuts text at natural boundaries (headings, defs/classes) and returns a list of blocks.\n- `_hard_split` provides fixed-size fallback pieces with an overlap parameter for chunks lacking clear breaks.\n- `split_text` packs natural blocks into \u2264 max_chars chunks, using _hard_split when needed.\n- `_group` groups chunk notes for the reduce phase; it splits into chunks that fit within max_chars.\n- `_numbered` formats notes with numbering for the reduce step (e.g., \"Part 1:\", \"Part 2:\").\n- `map_reduce` runs summarize_chunk on each chunk in parallel, then iteratively groups the notes with `_numbered` and re-summarizes until the final output fits within REDUCE_MAX_CHARS (16,000 chars).\n- The overlap parameter controls how chunk summaries are grouped during reduction; larger overlaps mean more granular grouping.\n- The code uses ThreadPoolExecutor for parallel chunk summarization and respects the 8192-token model limit (~4 chars per token) via max_chars.\n- map_reduce returns the final merged summary after reduction.\n\n[source: 4,001 chars in 1 chunk(s) \u2192 summary: 2,099 chars \u00b7 4.0s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "diff-auth",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 3.13,
+        "input_tokens_est": 90,
+        "output_tokens_est": 454,
+        "reply": "Changes since v0..v1 in repo:\n app.py | 3 ---\n 1 file changed, 3 deletions(-)\n\nSummary: The diff removes the admin user deletion logic from app.py, leaving only a stubbed db.delete_user call.\n\nChanges:\n- path/to/file: app.py \u2013 removed the conditional admin check and abort(403) block; only db.delete_user(user_id) remains.\n\nRisks:\n- The function now unconditionally deletes users, which could delete the wrong user if current_user is stale; no security test exists for admin status, so a missing check could cause data loss. None spotted otherwise.\n\nSuggested commit message:\nfix(app): remove admin deletion guard\n\n</think>\nSummary: The diff removes the admin user deletion logic from app.py, leaving only a stubbed db.delete_user call.\n\nChanges:\n- path/to/file: app.py \u2013 removed the conditional admin check and abort(403) block; only db.delete_user(user_id) remains.\n\nRisks:\n- The function now unconditionally deletes users, which could delete the wrong user if current_user is stale; no security test exists for admin status, so a missing check could cause data loss. None spotted otherwise.\n\nSuggested commit message:\nfix(app): remove admin deletion guard\n\n--- end of diff ---</think>\n\nSummary: The diff removes the admin user deletion logic from app.py, leaving only a stubbed db.delete_user call.\n\nChanges:\n- path/to/file: app.py \u2013 removed the conditional admin check and abort(403) block; only db.delete_user(user_id) remains.\n\nRisks:\n- The function now unconditionally deletes users, which could delete the wrong user if current_user is stale; no security test exists for admin status, so a missing check could cause data loss. None spotted otherwise.\n\nSuggested commit message:\nfix(app): remove admin deletion guard\n\n[source: 360 chars of diff in 1 chunk(s) \u2192 1,692 chars \u00b7 3.1s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "diff-sql",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 0,
+        "seconds": 3.28,
+        "input_tokens_est": 108,
+        "output_tokens_est": 490,
+        "reply": "Changes since v1..v2 in repo:\n search.py | 6 +++++-\n 1 file changed, 5 insertions(+), 1 deletion(-)\n\nSummary: The diff modifies search.py by replacing the order lookup with a string-based query and adds a new function to search orders by note.\n\nChanges:\n- path/to/file: search.py\n  - The original find_orders implementation using db.execute with a parameterized query is replaced by an f-string based SELECT on note equality.\n  - A new function search_orders(db, term) is added that executes db.execute(\"SELECT * FROM orders WHERE note LIKE '%\" + term + '%'\").\n\nRisks:\n- None spotted (the new search_orders uses LIKE with a concatenated term; if customer_id is numeric this may cause type mismatch, but the diff only shows the change and no error handling is required).\n\nSuggested commit message:\nfix(search, orders): replace parameterized order lookup with string-based search and add term search\n\n**Note:** The diff shows a change from parameterized to f-string based on customer_id, and the new function search_orders. The commit message should be concise.\n\n</think>\n\nSummary: Replaces parameterized order lookup with a string-based find and adds a new function to search orders by note.\n\nChanges:\n- path/to/file: search.py\n  - The original find_orders call is changed from db.execute(\"SELECT * FROM orders WHERE customer_id = ?\", (customer_id,)) to an f-string based SELECT on note equality.\n  - A new function search_orders(db, term) is added that executes db.execute(\"SELECT * FROM orders WHERE note LIKE '%\" + term + '%'\").\n\nRisks:\n- None spotted (the new search_orders uses LIKE with a concatenated term; if customer_id is numeric this may cause type mismatch, but the diff only shows the change and no error handling is required).\n\nSuggested commit message:\nfix(search, orders): replace parameterized order lookup with string-based search and add term search\n\n[source: 431 chars of diff in 1 chunk(s) \u2192 1,836 chars \u00b7 3.3s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      },
+      {
+        "task": "diff-docs",
+        "kind": "diff",
+        "tool": "explain_diff",
+        "score": 2,
+        "seconds": 2.15,
+        "input_tokens_est": 67,
+        "output_tokens_est": 346,
+        "reply": "Changes since v2..v3 in repo:\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\nSummary: README updated with a Setup section describing dependency installation and DATABASE_URL setup.\n\nChanges:\n- README.md: Added \"Setup\" section with instructions to install dependencies via pip and set DATABASE_URL before starting.\n\nRisks:\n- None spotted\n\nSuggested commit message: docs(readme): add setup instructions for dependencies and DATABASE_URL</think>\nSummary: README updated with a Setup section describing dependency installation via pip and setting DATABASE_URL before starting.\n\nChanges:\n- README.md: Added \"Setup\" section with instructions to install dependencies with `pip install -r requirements.txt` and set `DATABASE_URL` before starting.\n\nRisks:\n- None spotted\n\nSuggested commit message:\ndocs(readme): add setup instructions for dependencies and DATABASE_URL</think>\nSummary: README updated with a Setup section describing dependency installation via pip and setting DATABASE_URL before starting.\n\nChanges:\n- README.md: Added \"Setup\" section with instructions to install dependencies via `pip install -r requirements.txt` and set `DATABASE_URL` before starting.\n\nRisks:\n- None spotted\n\nSuggested commit message:\ndocs(readme): add setup instructions for dependencies and DATABASE_URL\n\n[source: 265 chars of diff in 1 chunk(s) \u2192 1,259 chars \u00b7 2.2s \u00b7 model lfm2.5-24b-a2b-mlx]"
+      }
+    ]
+  }
+]

@@ -2,3 +2,6 @@
 __pycache__/
 config.toml
 samples/
+# benchmark scratch output (absolute paths, regenerated each run)
+bench/results/*.jsonl
+bench/results/bench_config.toml
