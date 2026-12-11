@@ -1,16 +1,19 @@
 from mcp.server.mcpserver import MCPServer
 
 from .config import load_config
-from .llm import LLM
+from .llm import LLM, Embedder
 from .pathguard import PathGuard
 from .tools.diff import explain_diff as _explain_diff
 from .tools.logs import digest_logs as _digest_logs
+from .tools.notes import index_notes as _index_notes
+from .tools.notes import search_notes as _search_notes
 from .tools.summarize import summarize_file as _summarize_file
 
 mcp = MCPServer("context-saver")
 config = load_config()
 llm = LLM(config.chat)
 guard = PathGuard(config.safety)
+embedder = Embedder(config.embeddings)
 
 
 @mcp.tool()
@@ -66,6 +69,37 @@ def explain_diff(repo_path: str, ref: str | None = None, staged: bool = True) ->
         staged: Used when no ref is given: true = staged changes, false = unstaged changes.
     """
     return _explain_diff(llm, guard, config.chunking, repo_path, ref, staged)
+
+
+@mcp.tool()
+def search_notes(query: str, top_k: int = 5, folder: str | None = None) -> str:
+    """Search a folder of notes (.md, .txt) by meaning, not just exact words, and return the
+    best-matching passages with their file path, heading and a short snippet.
+
+    Use to find where something was written down, e.g. "what did we decide about the database?".
+    The index refreshes automatically for new or edited notes. Read the returned file if you
+    need the full context.
+
+    Args:
+        query: What to look for, in plain words.
+        top_k: How many passages to return (1-20).
+        folder: Absolute path to a notes folder. Defaults to the configured notes folder.
+    """
+    return _search_notes(embedder, guard, config.notes, query, top_k, folder)
+
+
+@mcp.tool()
+def index_notes(folder: str | None = None, force: bool = False) -> str:
+    """Build or refresh the search index for a notes folder.
+
+    search_notes refreshes the index by itself, so you rarely need this. Use it to build the
+    index for a large folder ahead of time, or with force=true to rebuild from scratch.
+
+    Args:
+        folder: Absolute path to a notes folder. Defaults to the configured notes folder.
+        force: Re-embed every file, even unchanged ones.
+    """
+    return _index_notes(embedder, guard, config.notes, folder, force)
 
 
 def main() -> None:
