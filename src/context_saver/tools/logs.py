@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from ..llm import LLM, LLMError
+from ..metrics import note
 from ..pathguard import PathError, PathGuard
 
 PROMPT = (Path(__file__).parent.parent / "prompts" / "logs_digest.md").read_text()
@@ -126,6 +127,7 @@ def digest_logs(llm: LLM, guard: PathGuard, path: str,
     except PathError as e:
         return f"Error: {e}"
 
+    note(input_chars=len(text))
     entries = parse_entries(text)
     groups = group_entries(entries, level, since)
     if not groups:

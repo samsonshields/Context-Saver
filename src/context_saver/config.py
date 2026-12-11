@@ -53,12 +53,18 @@ class NotesConfig:
 
 
 @dataclass(frozen=True)
+class MetricsConfig:
+    path: str = "~/.context-saver/metrics.jsonl"
+
+
+@dataclass(frozen=True)
 class Config:
     chat: ChatConfig
     safety: SafetyConfig
     chunking: ChunkingConfig
     embeddings: EmbeddingsConfig
     notes: NotesConfig
+    metrics: MetricsConfig
 
 
 def load_config(path: Path = CONFIG_PATH) -> Config:
@@ -69,4 +75,5 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
         chunking=ChunkingConfig(**data.get("chunking", {})),
         embeddings=EmbeddingsConfig(**data.get("embeddings", {})),
         notes=NotesConfig(**data.get("notes", {})),
+        metrics=MetricsConfig(**data.get("metrics", {})),
     )

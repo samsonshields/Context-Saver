@@ -5,6 +5,7 @@ from pathlib import Path
 from ..chunker import map_reduce, split_text
 from ..config import ChunkingConfig
 from ..llm import LLM, LLMError
+from ..metrics import note
 from ..pathguard import PathError, PathGuard
 
 PROMPTS = Path(__file__).parent.parent / "prompts"
@@ -26,6 +27,7 @@ def summarize_file(llm: LLM, guard: PathGuard, chunking: ChunkingConfig,
         prefix += f"Focus topic: {focus}\n"
 
     chunks = split_text(text, chunking.chunk_chars, chunking.overlap_chars)
+    note(input_chars=len(text), chunks=len(chunks))
     try:
         if len(chunks) <= 1:
             summary = llm.chat(SINGLE.format(max_words=max_words), f"{prefix}\n{text}")

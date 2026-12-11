@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from ..config import Config
+from ..metrics import read_records, summarize
 
 TIMEOUT_S = 3
 
@@ -82,6 +83,34 @@ def _folder_state(folder: str) -> str:
     return f"{folder} ({'ok' if path.is_dir() else 'MISSING'})"
 
 
+def _change(reduction: float) -> str:
+    """0.9 -> '90.0% fewer'; -0.15 -> '15.0% more' (the reply was bigger than the input)."""
+    return f"{reduction:.1%} fewer" if reduction >= 0 else f"{-reduction:.1%} more"
+
+
+def _calls(n: int) -> str:
+    return f"{n} call{'s' if n != 1 else ''}"
+
+
+def _savings_lines(metrics_path: str) -> list[str]:
+    path = Path(metrics_path).expanduser()
+    s = summarize(read_records(metrics_path))
+    if not s["calls"]:
+        return [f"  no tool calls recorded yet ({path})"]
+    lines = [f"  {_calls(s['calls'])} ({s['failed']} failed), logged in {path}"]
+    if s["reduction"] is not None:
+        lines.append(f"  {s['tokens_in']:,} estimated tokens read locally → {s['tokens_out']:,} sent "
+                     f"to Claude: {_change(s['reduction'])} overall, "
+                     f"{_change(s['avg_reduction'])} on average per call")
+    lines.append(f"  latency: p50 {s['p50_ms'] / 1000:.1f}s · p95 {s['p95_ms'] / 1000:.1f}s"
+                 if s["p50_ms"] is not None else "  latency: no successful calls yet")
+    for tool, t in sorted(s["by_tool"].items()):
+        saved = f", {_change(1 - t['out'] / t['in'])} tokens" if t["in"] else ""
+        failed = f", {t['failed']} failed" if t["failed"] else ""
+        lines.append(f"  - {tool}: {_calls(t['calls'])}{failed}{saved}")
+    return lines
+
+
 def server_status(config: Config) -> str:
     start = time.perf_counter()
     chat, emb, safety, notes, chunking = (config.chat, config.embeddings, config.safety,
@@ -111,6 +140,9 @@ def server_status(config: Config) -> str:
         f"{chunking.map_workers} at a time · max file size {safety.max_file_bytes:,} bytes",
         f"  {len(safety.deny_patterns)} secret-file patterns and {len(safety.ignore)} ignored folder "
         "names are never read",
+        "",
+        "Savings so far",
+        *_savings_lines(config.metrics.path),
         "",
         f"[checked in {time.perf_counter() - start:.1f}s]",
     ]

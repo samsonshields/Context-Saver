@@ -2,6 +2,7 @@ from mcp.server.mcpserver import MCPServer
 
 from .config import load_config
 from .llm import LLM, Embedder
+from .metrics import Metrics
 from .pathguard import PathGuard
 from .tools.diff import explain_diff as _explain_diff
 from .tools.logs import digest_logs as _digest_logs
@@ -15,6 +16,7 @@ config = load_config()
 llm = LLM(config.chat)
 guard = PathGuard(config.safety)
 embedder = Embedder(config.embeddings)
+metrics = Metrics(config.metrics.path, config.chat.backend)
 
 
 @mcp.tool()
@@ -37,7 +39,8 @@ def summarize_file(path: str, focus: str | None = None, max_words: int = 200) ->
         focus: Optional topic to concentrate on.
         max_words: Rough length limit for the summary.
     """
-    return _summarize_file(llm, guard, config.chunking, path, focus, max_words)
+    return metrics.run("summarize_file", llm.cfg.model,
+                       lambda: _summarize_file(llm, guard, config.chunking, path, focus, max_words))
 
 
 @mcp.tool()
@@ -53,7 +56,8 @@ def digest_logs(path: str, level: str = "error", since: str | None = None) -> st
         level: "error" (default), "warn" (warnings and errors) or "all".
         since: Optional timestamp like "2026-12-01 14:00:00"; ignore earlier entries.
     """
-    return _digest_logs(llm, guard, path, level, since)
+    return metrics.run("digest_logs", llm.cfg.model,
+                       lambda: _digest_logs(llm, guard, path, level, since))
 
 
 @mcp.tool()
@@ -69,7 +73,8 @@ def explain_diff(repo_path: str, ref: str | None = None, staged: bool = True) ->
         ref: Optional commit, branch, tag or range to diff against.
         staged: Used when no ref is given: true = staged changes, false = unstaged changes.
     """
-    return _explain_diff(llm, guard, config.chunking, repo_path, ref, staged)
+    return metrics.run("explain_diff", llm.cfg.model,
+                       lambda: _explain_diff(llm, guard, config.chunking, repo_path, ref, staged))
 
 
 @mcp.tool()
@@ -86,7 +91,8 @@ def search_notes(query: str, top_k: int = 5, folder: str | None = None) -> str:
         top_k: How many passages to return (1-20).
         folder: Absolute path to a notes folder. Defaults to the configured notes folder.
     """
-    return _search_notes(embedder, guard, config.notes, query, top_k, folder)
+    return metrics.run("search_notes", embedder.cfg.model,
+                       lambda: _search_notes(embedder, guard, config.notes, query, top_k, folder))
 
 
 @mcp.tool()
@@ -100,13 +106,16 @@ def index_notes(folder: str | None = None, force: bool = False) -> str:
         folder: Absolute path to a notes folder. Defaults to the configured notes folder.
         force: Re-embed every file, even unchanged ones.
     """
-    return _index_notes(embedder, guard, config.notes, folder, force)
+    return metrics.run("index_notes", embedder.cfg.model,
+                       lambda: _index_notes(embedder, guard, config.notes, folder, force))
 
 
 @mcp.tool()
 def server_status() -> str:
     """Check whether Context Saver is ready: is the local model server reachable, are the chat
     and embedding models loaded, which folders can be read, and how big the notes index is.
+
+    Also shows how many tokens Context Saver has saved so far, from its metrics log.
 
     Use when another Context Saver tool returns an error, or before a long task to confirm the
     local models are up. It changes nothing.
