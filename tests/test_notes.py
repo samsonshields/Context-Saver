@@ -52,20 +52,20 @@ def test_split_note_uses_headings():
 
 
 def test_search_finds_the_right_note(notes):
-    folder, guard, cfg = notes
+    _folder, guard, cfg = notes
     out = search_notes(FakeEmbedder(), guard, cfg, "which database did we choose")
     first = out.splitlines()[2]
     assert "db.md" in first and "Database" in first
 
 
 def test_secret_files_are_never_indexed(notes):
-    folder, guard, cfg = notes
+    _folder, guard, cfg = notes
     out = search_notes(FakeEmbedder(), guard, cfg, "database password", top_k=20)
     assert "hunter2" not in out and ".env" not in out
 
 
 def test_unchanged_notes_are_not_embedded_again(notes):
-    folder, guard, cfg = notes
+    _folder, guard, cfg = notes
     embedder = FakeEmbedder()
     search_notes(embedder, guard, cfg, "database")
     after_first = embedder.texts_embedded
@@ -86,7 +86,7 @@ def test_edited_and_deleted_notes_are_updated(notes):
 
 
 def test_index_notes_reports_counts(notes):
-    folder, guard, cfg = notes
+    _folder, guard, cfg = notes
     out = index_notes(FakeEmbedder(), guard, cfg)
     assert "2 file(s) embedded" in out
     out = index_notes(FakeEmbedder(), guard, cfg, force=True)
@@ -100,5 +100,5 @@ def test_no_folder_configured(tmp_path):
 
 
 def test_model_down_returns_error(notes):
-    folder, guard, cfg = notes
+    _folder, guard, cfg = notes
     assert search_notes(FakeEmbedder(fail=True), guard, cfg, "x").startswith("Error:")

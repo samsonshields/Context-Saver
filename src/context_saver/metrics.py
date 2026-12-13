@@ -15,7 +15,7 @@ import threading
 import time
 from collections.abc import Callable
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 CHARS_PER_TOKEN = 4  # rough rule of thumb for English text and code (spec §9.2)
@@ -59,7 +59,7 @@ class Metrics:
             self._write(record)
 
     def _write(self, record: dict) -> None:
-        line = {"ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **record}
+        line = {"ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), **record}
         if "input_chars" in line:
             line["input_tokens_est"] = estimate_tokens(line["input_chars"])
         line["output_tokens_est"] = estimate_tokens(line.get("output_chars", 0))

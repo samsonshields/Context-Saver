@@ -136,10 +136,10 @@ def server_status(config: Config) -> str:
         "  " + _index_line(notes.index_path),
         "",
         "Settings",
-        f"  chunks: {chunking.chunk_chars:,} chars, {chunking.overlap_chars} overlap, "
-        f"{chunking.map_workers} at a time · max file size {safety.max_file_bytes:,} bytes",
-        f"  {len(safety.deny_patterns)} secret-file patterns and {len(safety.ignore)} ignored folder "
-        "names are never read",
+        (f"  chunks: {chunking.chunk_chars:,} chars, {chunking.overlap_chars} overlap, "
+        f"{chunking.map_workers} at a time · max file size {safety.max_file_bytes:,} bytes"),
+        (f"  {len(safety.deny_patterns)} secret-file patterns and {len(safety.ignore)} ignored folder "
+        "names are never read"),
         "",
         "Savings so far",
         *_savings_lines(config.metrics.path),

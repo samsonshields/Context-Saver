@@ -4,6 +4,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
+
 from ..chunker import map_reduce, split_text
 from ..config import ChunkingConfig
 from ..llm import LLM, LLMError
@@ -42,7 +43,7 @@ def git_diff(repo: Path, ref: str | None, staged: bool, excludes: list[str],
         cmd.append("--staged")
     cmd += ["--", "."] + excludes
     # A list of arguments (no shell=True): nothing in `ref` or the path is ever run as shell code.
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=30)
     if result.returncode != 0:
         raise GitError(result.stderr.strip() or f"git exited with code {result.returncode}")
     return result.stdout

@@ -4,8 +4,15 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from context_saver.config import (ChatConfig, ChunkingConfig, Config, EmbeddingsConfig,
-                                  MetricsConfig, NotesConfig, SafetyConfig)
+from context_saver.config import (
+    ChatConfig,
+    ChunkingConfig,
+    Config,
+    EmbeddingsConfig,
+    MetricsConfig,
+    NotesConfig,
+    SafetyConfig,
+)
 from context_saver.metrics import Metrics
 from context_saver.tools.notes import open_index
 from context_saver.tools.status import model_states, server_status
