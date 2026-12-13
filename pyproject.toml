@@ -1,7 +1,7 @@
 [project]
 name = "context-saver"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "MCP server that offloads token-heavy reading (logs, large files, diffs, notes) from Claude Code to a local LLM"
 readme = "README.md"
 authors = [
     { name = "Samson Shields", email = "80023262+samsonshields@users.noreply.github.com" }

@@ -1,4 +1,5 @@
 import pytest
+
 from context_saver.config import SafetyConfig
 from context_saver.pathguard import PathError, PathGuard
 

@@ -2,6 +2,7 @@
 
 from fnmatch import fnmatch
 from pathlib import Path
+
 from .config import SafetyConfig
 
 
